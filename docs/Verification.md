@@ -6,14 +6,17 @@ npm run audit    # node scripts/audit-site.mjs
 
 One gate, one script. Every check in `scripts/audit-site.mjs` is an independent
 block, plus one at the end that only reports, and each prints a `✓` line — the
-sitemap check prints two, and a `public/CNAME` adds one more:
+contrast check prints one per style, the sitemap check prints two, and a
+`public/CNAME` adds one more:
 
 ```
-✓ css: 62 custom properties, all defined or defaulted
+✓ css: 100 custom properties, all defined or defaulted
 ✓ css: dark-only, no theme toggle
 ✓ css: all 9 sections have an accent block
-✓ a11y: 9 colour tokens all clear WCAG on --bg
-✓ links: 549 internal links and 37 fragments resolve
+✓ a11y (colorful): 9 colour tokens all clear WCAG on --bg
+✓ a11y (calm): 11 colour tokens all clear WCAG on --bg
+✓ html: all 24 pages carry a known data-style
+✓ links: 531 internal links and 37 fragments resolve, 47 subresources carry the base /astro-studia/
 ✓ urls: 54 canonical, og:url, Scholar and JSON-LD URLs each name their own file
 ✓ manifest: 3 URLs across 1 .webmanifest name a file on disk, all carrying the base /astro-studia/
 ✓ html: 24 pages each have one h1, a title, a description and a canonical (or noindex)
@@ -24,7 +27,7 @@ sitemap check prints two, and a `public/CNAME` adds one more:
 ✓ sitemap: robots.txt → sitemap-index.xml → 1 file(s), 24 URLs, every one names a file on disk
 ✓ feed.xml: 2 <item> entries, 3 links each name a file on disk
 ✓ dist/.nojekyll present
-  bundle: 48.0 KB CSS across 3 file(s), 0.0 KB external JS; most inline JS on one page: 1.8 KB (/publications/index.html)
+  bundle: 70.3 KB CSS across 5 file(s), 0.0 KB external JS; most inline JS on one page: 5.8 KB (/papers/de-amicitia/index.html)
 ```
 
 `.github/workflows/deploy.yml` runs this **before** it publishes. That ordering
@@ -54,7 +57,9 @@ one is loud by default. So each such check names a minimum:
 | ----------------- | ------------------------------------------------ |
 | custom properties | 20 `var()` reads — "the scan is broken"          |
 | section contract  | 2 `data-section` values — "is this check stale?" |
-| contrast          | 3 parsable colour tokens                         |
+| contrast          | 3 parsable colour tokens in each style           |
+| styles            | 2 styles read from `src/consts.ts`, and a block  |
+| data-style        | one page                                         |
 | internal links    | 1 internal link                                  |
 | self-URLs         | one per page that is not a redirect stub         |
 | sitemap           | one `<loc>` per page that carries a canonical    |
@@ -97,14 +102,14 @@ anything is looked up on disk.
 
 ## `scripts/audit-site.mjs`
 
-Checks 1, 2, 2b and 3 are contracts this template makes about itself; 4 to 10
+Checks 1, 2, 2b, 3 and 3b are contracts this template makes about itself; 4 to 10
 are true of any site. Each block is independent — delete one you do not want,
 add one you do.
 
 Everything it needs from configuration is read out of `src/consts.ts` by regex
 rather than imported, because this is a plain Node script with no TypeScript
 loader: `SITE.url` — which gives the site's own host and, from its path, the base
-— and `ALLOWED_THIRD_PARTY`. It does not open `astro.config.ts`. It used to,
+— `ALLOWED_THIRD_PARTY`, and `STYLES`. It does not open `astro.config.ts`. It used to,
 grepping there for a `base: '…'` literal, which stopped matching the moment that
 value became derived; the check then read an empty base and went on printing
 green. Read the same single source the build reads.
@@ -130,11 +135,13 @@ that way.
 
 No `[data-theme` in any built stylesheet, and no `data-theme` or `light-toggle` in
 any page. `color-scheme: dark` sits on bare `:root`, so every colour has exactly
-one definition and there is no second palette to keep in step.
+one definition per style and nothing follows the reader's light or dark
+preference. The `data-style` attribute picks between two dark styles and is not
+a theme switch.
 
 If you want a light theme this is the check to delete first — but note that every
 `color-mix()` role in `tokens.css` assumes a dark ground, and check 3 compares
-against `--bg` alone.
+against each style's `--bg` alone.
 
 ### 2b. Every section has an accent block
 
@@ -148,17 +155,29 @@ catches it from the outside, without this script needing to parse TypeScript.
 
 ### 3. Contrast
 
-Every token whose value is a bare six-digit hex is checked against `--bg`:
+Each style in `STYLES` is checked on its own. The first is the `:root` tokens;
+every other one is those tokens with its `[data-style='…']` block laid over
+them. The two name the same tokens, so reading them into one map would test only
+one palette. A style with no block, or a block with no colour in it, fails.
+
+Every token whose value is a bare hex colour (three or six digits, since the
+minifier shortens them) is checked against the style's `--bg`:
 `--text*` at 4.5:1 (WCAG AA for body text), everything else at 3:1 (large text,
 and non-text elements such as an icon or a rule that carries meaning). Surfaces
-(`--bg*`), borders (`--border*`) and the neutral aliases (`--sec*`) are skipped —
+(`--bg*`, `--plate`), borders (`--border*`) and the neutral aliases (`--sec*`) are skipped —
 what things sit on, and things that are not text.
 
 **Derived, not listed.** The role tokens (`-strong`, `-line`, `-dim`, `-glow`) are
 `color-mix()` expressions and so drop out automatically, which is right. Change the
 palette and this follows it; add a sixth accent family and it is checked without
-anyone remembering to add it here. The failure names the token, its ratio and the
-threshold it missed.
+anyone remembering to add it here. The failure names the style, the token, its
+ratio and the threshold it missed.
+
+### 3b. Every page is in a style the site knows
+
+Every page that is not a redirect stub carries `<html data-style="…">` with a
+value from `STYLES`. A missing or unknown value matches no block and renders in
+the default palette without complaint.
 
 ### 4. Internal links and fragments resolve
 
@@ -363,7 +382,7 @@ checks here and the two with the largest blast radius.
 Not a check: it prints and asserts nothing.
 
 ```
-bundle: 48.0 KB CSS across 3 file(s), 0.0 KB external JS; most inline JS on one page: 1.8 KB (/publications/index.html)
+bundle: 70.3 KB CSS across 5 file(s), 0.0 KB external JS; most inline JS on one page: 5.8 KB (/papers/de-amicitia/index.html)
 ```
 
 Astro inlines scripts below a size threshold, so counting `.js` files alone reports

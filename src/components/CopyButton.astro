@@ -59,6 +59,22 @@ const { target, label = 'Copy BibTeX' } = Astro.props;
     padding: 0.4em;
     line-height: 0;
   }
+  :global([data-style='calm']) .copy {
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    justify-content: center;
+    background: var(--bg-2);
+    box-shadow: none;
+  }
+  @media (pointer: coarse) {
+    .copy,
+    :global([data-style='calm']) .copy {
+      width: var(--tap);
+      height: var(--tap);
+      justify-content: center;
+    }
+  }
   .copy:hover {
     border-color: var(--sec-line);
     color: var(--sec-strong);

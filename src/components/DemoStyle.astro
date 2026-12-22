@@ -1,0 +1,56 @@
+---
+/**
+ * The demo's style choice, rendered in <head> so it applies before first paint:
+ * `?style=` wins and is remembered, then the remembered choice, then SITE.style.
+ * The buttons are in DemoSwitch.astro. Belongs to the `demo` feature: a real
+ * site has its one style in the HTML and gets no script.
+ */
+import { STYLES } from '../consts.ts';
+---
+
+<script is:inline define:vars={{ knownStyles: STYLES }}>
+  const storageKey = 'studia-style';
+  const root = document.documentElement;
+
+  // Storage throws where the browser blocks it; the choice then lasts one page.
+  const remembered = () => {
+    try {
+      return localStorage.getItem(storageKey);
+    } catch {
+      return null;
+    }
+  };
+  const remember = (style) => {
+    try {
+      localStorage.setItem(storageKey, style);
+    } catch {}
+  };
+
+  const show = (style) => {
+    if (knownStyles.includes(style)) root.dataset.style = style;
+    for (const button of document.querySelectorAll('[data-set-style]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.setStyle === root.dataset.style));
+    }
+  };
+
+  const requested = new URLSearchParams(location.search).get('style');
+  if (knownStyles.includes(requested)) remember(requested);
+  show(knownStyles.includes(requested) ? requested : remembered());
+
+  // The buttons do not exist yet while <head> is parsed.
+  document.addEventListener('DOMContentLoaded', () => show(root.dataset.style));
+  // A page restored by the back button still has the style it was left in.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) show(remembered());
+  });
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-set-style]');
+    if (!button) return;
+    remember(button.dataset.setStyle);
+    show(button.dataset.setStyle);
+    // Left in the address, ?style= would undo the choice on reload.
+    const url = new URL(location.href);
+    url.searchParams.delete('style');
+    history.replaceState(history.state, '', url);
+  });
+</script>

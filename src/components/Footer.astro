@@ -26,7 +26,7 @@ const year = new Date().getFullYear();
          The copyright is the only part that is always there, so each optional
          part can carry its own leading separator and no combination of them
          can leave a dot dangling at either end. */}
-    <p class="meta mono">
+    <p class="meta label">
       <span>{`© ${year} ${holder}`}</span>
 
       {
@@ -107,5 +107,13 @@ const year = new Date().getFullYear();
   }
   a:hover {
     color: var(--sec-strong);
+  }
+
+  :global([data-style='calm']) .meta {
+    gap: 0.25rem 0.75ch;
+    font-size: var(--fs-xs);
+  }
+  :global([data-style='calm']) .meta :global(a:not(:hover)) {
+    text-decoration: none;
   }
 </style>

@@ -1,0 +1,361 @@
+---
+/**
+ * Opens the images of the rendered prose enlarged and steps through them as a
+ * gallery. Place once per page, after <Prose>. With JS off nothing changes: an
+ * image stays an image, and a link to one stays a link.
+ */
+import { getPage } from '../lib/pages.ts';
+
+/* The words: src/content/pages/site/lightbox.md. */
+const { label } = await getPage('site/lightbox');
+---
+
+<dialog class="lightbox" aria-label={label('dialog')}>
+  <figure class="lightbox-figure">
+    <figcaption class="lightbox-caption">
+      <span class="lightbox-text"></span>
+      <span class="lightbox-count"></span>
+    </figcaption>
+  </figure>
+  <button type="button" class="lightbox-btn lightbox-close" aria-label={label('close')}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6 6l12 12M18 6L6 18"></path>
+    </svg>
+  </button>
+  <button
+    type="button"
+    class="lightbox-btn lightbox-nav lightbox-prev"
+    aria-label={label('previous')}
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M15 5l-7 7 7 7"></path>
+    </svg>
+  </button>
+  <button type="button" class="lightbox-btn lightbox-nav lightbox-next" aria-label={label('next')}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M9 5l7 7-7 7"></path>
+    </svg>
+  </button>
+</dialog>
+
+<script>
+  const lightbox = document.querySelector<HTMLDialogElement>('.lightbox');
+  const figure = lightbox?.querySelector<HTMLElement>('.lightbox-figure');
+  const text = lightbox?.querySelector<HTMLElement>('.lightbox-text');
+  const count = lightbox?.querySelector<HTMLElement>('.lightbox-count');
+  const caption = lightbox?.querySelector<HTMLElement>('.lightbox-caption');
+  const thumbnails = document.querySelectorAll<HTMLImageElement>('.prose img');
+
+  // The gallery: every zoomable image of the page, in document order.
+  const items: { thumb: HTMLImageElement; src: () => string }[] = [];
+  let current = 0;
+
+  // A new <img> each time, so the previous image never flashes.
+  const show = (index: number) => {
+    if (!lightbox || !figure || !text || !count || !caption) return;
+    current = (index + items.length) % items.length;
+    const { thumb, src } = items[current];
+    const large = document.createElement('img');
+    large.src = src();
+    large.alt = thumb.alt;
+    // An SVG has no pixels to run out of, so it fills the space it has, on the
+    // same backing as in the text: dark line art is invisible without its plate.
+    if (/\.svg(?:[?#]|$)/.test(large.src)) {
+      const { backgroundColor, padding } = getComputedStyle(thumb);
+      Object.assign(large.style, { backgroundColor, padding });
+      large.style.setProperty('--ratio', String(thumb.width / thumb.height));
+      large.classList.add('vector');
+    }
+    figure.querySelector('img')?.remove();
+    figure.prepend(large);
+    const label = thumb.title || thumb.alt;
+    text.textContent = label;
+    count.textContent = items.length > 1 ? `${current + 1} / ${items.length}` : '';
+    caption.hidden = !label && items.length < 2;
+    // Preload the neighbours so stepping does not wait.
+    if (items.length > 1) {
+      for (const neighbour of [current + 1, current - 1]) {
+        new Image().src = items[(neighbour + items.length) % items.length].src();
+      }
+    }
+  };
+
+  if (lightbox && typeof HTMLDialogElement === 'function') {
+    // A click on a thumbnail opens the gallery there; the back button of the
+    // browser or phone then closes it instead of leaving the page.
+    let closedByHistory = false;
+    const open = (index: number) => {
+      show(index);
+      if (!lightbox.open) {
+        history.pushState({ lightbox: true }, '');
+        lightbox.showModal();
+      }
+    };
+
+    thumbnails.forEach((thumb) => {
+      const link = thumb.closest('a');
+
+      // A link to the image's own file (the before/after pairs) opens here
+      // instead; without JavaScript it still leads to the file. Links anywhere
+      // else keep their target.
+      if (link) {
+        if (link.href !== thumb.src) return;
+        thumb.classList.add('zoomable');
+        const index = items.push({ thumb, src: () => link.href }) - 1;
+        link.addEventListener('click', (event) => {
+          // Modified clicks still open the file in a new tab or window.
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          open(index);
+        });
+        return;
+      }
+
+      // The alt text becomes the button's accessible name; without one it takes
+      // the dialog's, since a button has to have a name.
+      thumb.setAttribute('role', 'button');
+      if (!thumb.alt) thumb.setAttribute('aria-label', lightbox.getAttribute('aria-label') ?? '');
+      thumb.tabIndex = 0;
+      thumb.classList.add('zoomable');
+      const index = items.push({ thumb, src: () => thumb.currentSrc || thumb.src }) - 1;
+      thumb.addEventListener('click', () => open(index));
+      thumb.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open(index);
+        }
+      });
+    });
+
+    lightbox.classList.toggle('is-single', items.length < 2);
+
+    window.addEventListener('popstate', () => {
+      if (lightbox.open) {
+        closedByHistory = true;
+        lightbox.close();
+      }
+    });
+    lightbox.addEventListener('close', () => {
+      if (!closedByHistory && history.state?.lightbox) history.back();
+      closedByHistory = false;
+    });
+
+    // Swipe left/right steps, swipe down closes.
+    let startX: number | null = null;
+    let startY = 0;
+    lightbox.addEventListener(
+      'touchstart',
+      (event) => {
+        if (event.touches.length !== 1) {
+          startX = null;
+          return;
+        }
+        startX = event.touches[0].clientX;
+        startY = event.touches[0].clientY;
+      },
+      { passive: true },
+    );
+    lightbox.addEventListener(
+      'touchend',
+      (event) => {
+        if (startX === null) return;
+        const dx = event.changedTouches[0].clientX - startX;
+        const dy = event.changedTouches[0].clientY - startY;
+        startX = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+          if (items.length > 1) show(current + (dx < 0 ? 1 : -1));
+        } else if (dy > 80 && dy > Math.abs(dx)) {
+          lightbox.close();
+        }
+      },
+      { passive: true },
+    );
+
+    lightbox.querySelector('.lightbox-close')?.addEventListener('click', () => lightbox.close());
+    lightbox.querySelector('.lightbox-prev')?.addEventListener('click', () => show(current - 1));
+    lightbox.querySelector('.lightbox-next')?.addEventListener('click', () => show(current + 1));
+    // The backdrop and the empty area around the image close it. Escape and
+    // focus return to the thumbnail come from showModal().
+    lightbox.addEventListener('click', (event) => {
+      if (event.target === lightbox || event.target === figure) lightbox.close();
+    });
+    lightbox.addEventListener('keydown', (event) => {
+      if (items.length < 2) return;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        show(current - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        show(current + 1);
+      }
+    });
+  }
+</script>
+
+<style>
+  /* The prose is remark's output, which carries no scope attribute. */
+  :global(.prose img.zoomable) {
+    cursor: zoom-in;
+  }
+  /* The page behind an open viewer stays put. */
+  :global(html:has(.lightbox[open])) {
+    overflow: hidden;
+  }
+
+  .lightbox {
+    max-width: none;
+    max-height: none;
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .lightbox[open] {
+    display: grid;
+    place-items: center;
+    animation: lightbox-in var(--dur) var(--ease);
+  }
+  .lightbox::backdrop {
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+  }
+  .lightbox-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    /* Room above and below the image: the close button on top, the caption
+       (up to two lines) and, on phones, the arrows below. */
+    --pad-top: 4rem;
+    --pad-bottom: 1.5rem;
+    --caption: 3.5rem;
+    padding: var(--pad-top) 4.5rem var(--pad-bottom);
+    box-sizing: border-box;
+    cursor: zoom-out;
+  }
+  /* The image is swapped in by script, so it carries no scope attribute. */
+  .lightbox :global(img) {
+    display: block;
+    flex: none;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100dvh - var(--pad-top) - var(--pad-bottom) - var(--caption));
+    object-fit: contain;
+    border-radius: var(--radius-m);
+    background: var(--bg-2);
+    box-shadow: 0 18px 60px rgb(0 0 0 / 60%);
+    cursor: default;
+  }
+  .lightbox :global(img.vector) {
+    width: min(
+      100%,
+      calc((100dvh - var(--pad-top) - var(--pad-bottom) - var(--caption)) * var(--ratio, 1.5))
+    );
+  }
+  .lightbox-caption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    align-items: baseline;
+    justify-content: center;
+    max-width: var(--measure);
+    color: var(--text);
+    text-align: center;
+    line-height: 1.4;
+    cursor: default;
+  }
+  .lightbox-caption[hidden] {
+    display: none;
+  }
+  .lightbox-count {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .lightbox-btn {
+    position: fixed;
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    background: var(--bg-2);
+    color: var(--text);
+    cursor: pointer;
+    transition:
+      border-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+  .lightbox-btn:hover {
+    border-color: var(--sec-line);
+    color: var(--sec-strong);
+  }
+  .lightbox-btn:focus-visible {
+    outline: 2px solid var(--sec);
+    outline-offset: 2px;
+  }
+  .lightbox-btn svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .lightbox-close {
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+  .lightbox-nav {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .lightbox-prev {
+    left: 0.75rem;
+  }
+  .lightbox-next {
+    right: 0.75rem;
+  }
+  .lightbox.is-single .lightbox-nav {
+    display: none;
+  }
+  @keyframes lightbox-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox[open] {
+      animation: none;
+    }
+    .lightbox-btn {
+      transition: none;
+    }
+  }
+  @media (max-width: 40rem) {
+    .lightbox-figure {
+      --pad-bottom: 4.5rem;
+      padding: var(--pad-top) 0.5rem var(--pad-bottom);
+    }
+    .lightbox-nav {
+      top: auto;
+      bottom: 0.75rem;
+      transform: none;
+    }
+  }
+</style>

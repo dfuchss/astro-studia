@@ -3,6 +3,8 @@
 # is the accent the item previews (SECTIONS in src/consts.ts). `feature` hides
 # the row while that feature is off — a misspelt one fails the build. The demo
 # ships every area: docs/Features.md.
+# the menu button on a narrow screen, read out by a screen reader
+menuLabel: 'Menu'
 links:
   - label: 'about'
     href: '/'

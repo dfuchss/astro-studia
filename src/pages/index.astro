@@ -65,9 +65,7 @@ const involvement = isProfile ? await getPage('home/involvement') : undefined;
 ---
 
 <Base section="home">
-  <DemoNotice />
-
-  {FEATURES.demo && <DemoSwitch current={shape} />}
+  <DemoNotice>{FEATURES.demo && <DemoSwitch current={shape} />}</DemoNotice>
 
   <!-- Each section carries its own data-section, so the accent changes down the page. -->
 
@@ -99,7 +97,7 @@ const involvement = isProfile ? await getPage('home/involvement') : undefined;
             </>
           )}
 
-          <p class="more mono">
+          <p class="more label">
             <a href={PUBLICATIONS}>
               {latestYear
                 ? fill(profile.text('more', 'publications'), {
@@ -120,7 +118,7 @@ const involvement = isProfile ? await getPage('home/involvement') : undefined;
           <h2>Also involved in</h2>
           <div class="involve">{involvement && <involvement.Content />}</div>
           {FEATURES.projects && (
-            <p class="more mono">
+            <p class="more label">
               <a href={PROJECTS}>{profile.text('more', 'projects')}</a>
             </p>
           )}
@@ -137,7 +135,7 @@ const involvement = isProfile ? await getPage('home/involvement') : undefined;
             {posts.map((post) => (
               <li>
                 <a href={permalink(post.id)}>
-                  <time class="mono" datetime={post.data.date.toISOString().slice(0, 10)}>
+                  <time class="label" datetime={post.data.date.toISOString().slice(0, 10)}>
                     {formatPostDate(post.data.date)}
                   </time>
                   <span>{post.data.title}</span>
@@ -145,7 +143,7 @@ const involvement = isProfile ? await getPage('home/involvement') : undefined;
               </li>
             ))}
           </ul>
-          <p class="more mono">
+          <p class="more label">
             <a href={BLOG}>{profile.text('more', 'posts')}</a>
           </p>
         </section>
@@ -171,7 +169,7 @@ const involvement = isProfile ? await getPage('home/involvement') : undefined;
             ))}
           </ul>
 
-          <p class="more mono">
+          <p class="more label">
             <a href={PROJECTS}>
               {fill(project.text('more', 'subProjects'), { count: subProjects.length })}
             </a>
@@ -199,7 +197,7 @@ const involvement = isProfile ? await getPage('home/involvement') : undefined;
             </>
           )}
 
-          <p class="more mono">
+          <p class="more label">
             <a href={PUBLICATIONS}>
               {fill(project.text('more', 'publications'), { count: pubs.length })}
             </a>
@@ -221,7 +219,7 @@ const involvement = isProfile ? await getPage('home/involvement') : undefined;
             ))}
           </ul>
 
-          <p class="more mono">
+          <p class="more label">
             <a href={PEOPLE}>{fill(project.text('more', 'people'), { count: team.length })}</a>
           </p>
         </section>
@@ -254,9 +252,15 @@ const involvement = isProfile ? await getPage('home/involvement') : undefined;
     margin: 2.5rem 0 0.5rem;
     font-size: 1rem;
     color: var(--text-faint);
-    font-family: var(--font-mono);
+    font-family: var(--font-label);
     font-weight: 500;
     text-transform: lowercase;
+  }
+  :global([data-style='calm']) .sub {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
   .bare {
@@ -277,6 +281,12 @@ const involvement = isProfile ? await getPage('home/involvement') : undefined;
   .more a {
     text-decoration: none;
   }
+  :global([data-style='calm']) .more {
+    font-weight: 500;
+  }
+  :global([data-style='calm']) .more a:hover {
+    text-decoration: underline;
+  }
 
   /* A Markdown list; an _emphasised_ tail reads as fainter follow-up text. */
   .involve :global(ul) {
@@ -290,6 +300,9 @@ const involvement = isProfile ? await getPage('home/involvement') : undefined;
   }
   .involve :global(li::marker) {
     color: var(--sec);
+  }
+  :global([data-style='calm']) .involve :global(li::marker) {
+    color: var(--text-faint);
   }
   .involve :global(em) {
     font-style: normal;
@@ -309,6 +322,9 @@ const involvement = isProfile ? await getPage('home/involvement') : undefined;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
     gap: 0.75rem 2rem;
   }
+  :global([data-style='calm']) .grid.people {
+    gap: 1rem;
+  }
 
   .postlist {
     list-style: none;
@@ -320,8 +336,8 @@ const involvement = isProfile ? await getPage('home/involvement') : undefined;
   .postlist a {
     display: grid;
     grid-template-columns: var(--label-col) 1fr;
-    gap: 0 1.25rem;
-    padding: 0.6rem 0.5rem;
+    gap: 0 var(--row-gap);
+    padding: var(--row-y) var(--row-x);
     border-top: 1px solid var(--border);
     font-size: var(--fs-small);
     text-decoration: none;
@@ -329,8 +345,19 @@ const involvement = isProfile ? await getPage('home/involvement') : undefined;
     border-radius: var(--radius-s);
   }
   .postlist a:hover {
-    background: var(--sec-dim);
+    background: var(--row-hover, var(--sec-dim));
     color: var(--sec-strong);
+  }
+  :global([data-style='calm']) .postlist {
+    max-width: var(--measure);
+  }
+  :global([data-style='calm']) .postlist a {
+    align-items: baseline;
+    font-size: var(--fs-body);
+    font-weight: 500;
+  }
+  :global([data-style='calm']) .postlist time {
+    font-weight: 400;
   }
   .postlist time {
     color: var(--text-faint);

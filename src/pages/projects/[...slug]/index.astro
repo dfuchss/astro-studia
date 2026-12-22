@@ -4,6 +4,7 @@ import type { GetStaticPaths } from 'astro';
 import { Image } from 'astro:assets';
 import Base from '../../../layouts/Base.astro';
 import Prose from '../../../components/Prose.astro';
+import Lightbox from '../../../components/Lightbox.astro';
 import Figure from '../../../components/Figure.astro';
 import { FEATURES } from '../../../features.ts';
 import { PROJECTS, paperPath } from '../../../lib/paths.ts';
@@ -66,7 +67,7 @@ const related = (
 ---
 
 <Base title={frontmatter.title} description={frontmatter.description} section="projects">
-  <article class="wrap section">
+  <article class="wrap narrow section">
     <header class="head">
       {frontmatter.logo && (
         <Image
@@ -100,12 +101,13 @@ const related = (
     <Prose>
       <Content />
     </Prose>
+    <Lightbox />
 
     {
       /* This project's own repositories, not the site-wide /repositories/ page. */
       frontmatter.repositories.length > 0 && (
         <section class="block" aria-labelledby="code-h">
-          <h2 class="mono" id="code-h">
+          <h2 class="label" id="code-h">
             Code
           </h2>
           <ul class="chips">
@@ -123,7 +125,7 @@ const related = (
 
     {related.length > 0 && (
       <section class="block" aria-labelledby="papers-h">
-        <h2 class="mono" id="papers-h">
+        <h2 class="label" id="papers-h">
           {related.length === 1 ? 'Related paper' : 'Related papers'}
         </h2>
         <ul class="papers">
@@ -136,7 +138,7 @@ const related = (
                 <a class="title" href={paperPath(paper.id)}>
                   {paper.data.title}
                 </a>
-                <p class="mono year">
+                <p class="label year">
                   {year}
                   {tag && <span> · {tag}</span>}
                   {paper.data.status === 'to-appear' && words && (
@@ -171,11 +173,24 @@ const related = (
     gap: 1.1rem;
     margin-bottom: 2rem;
   }
+  :global([data-style='calm']) .head {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
   .logo {
     flex: none;
     width: 64px;
     height: 64px;
     border-radius: var(--radius-m);
+  }
+  :global([data-style='calm']) .logo {
+    width: 4.5rem;
+    height: 4.5rem;
+    object-fit: contain;
+    padding: 0.4rem;
+    border: 1px solid var(--border);
+    background: var(--bg-2);
   }
   h1 {
     margin-bottom: 0.4rem;
@@ -193,6 +208,12 @@ const related = (
     font-weight: 500;
     color: var(--text-faint);
     margin-bottom: 0.6rem;
+  }
+  :global([data-style='calm']) .block h2 {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
   .chips,

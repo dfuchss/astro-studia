@@ -25,6 +25,8 @@ const links = shown(data.links ?? []);
       it may never have been anything.
     </p>
     <ul class="options">
+      {/* `data-section` on the chip itself, so its hover previews the
+            destination's accent. */}
       {links.map((item) => (
         <li>
           <a class="chip" href={item.href} data-section={item.section}>
@@ -45,11 +47,16 @@ const links = shown(data.links ?? []);
     justify-content: center;
   }
   h1 {
-    font-family: var(--font-mono);
+    font-family: var(--font-label);
     font-size: clamp(4rem, 18vw, 9rem);
-    color: var(--sec);
+    color: var(--stat-ink, var(--sec));
     line-height: 1;
     margin-bottom: 1rem;
+  }
+  :global([data-style='calm']) h1 {
+    font-size: clamp(4rem, 14vw, 7rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
   }
   .msg {
     max-width: 48ch;
@@ -64,12 +71,5 @@ const links = shown(data.links ?? []);
     list-style: none;
     margin: 2rem 0 0;
     padding: 0;
-  }
-  /* Each chip previews its destination's accent: its own data-section has
-     already re-pointed --sec inside it. */
-  .options .chip:hover {
-    border-color: var(--sec-line);
-    color: var(--sec-strong);
-    background: var(--sec-dim);
   }
 </style>

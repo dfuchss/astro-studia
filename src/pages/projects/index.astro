@@ -61,7 +61,7 @@ const flat = grouped.length === 0;
         </ul>
       ) : (
         <>
-          <nav class="jump mono" aria-label="Jump to a group">
+          <nav class="jump label" aria-label="Jump to a group">
             {grouped.map((group) => (
               <a class="chip" href={`#${group.id}`}>
                 {group.label.toLowerCase()} <span>{group.items.length}</span>
@@ -98,9 +98,6 @@ const flat = grouped.length === 0;
   .lede :global(p) {
     display: inline;
   }
-  .jump span {
-    color: var(--sec);
-  }
 
   .group {
     margin-top: 3rem;
@@ -113,6 +110,9 @@ const flat = grouped.length === 0;
     color: var(--text-faint);
     font-size: var(--fs-small);
     margin-bottom: 1.25rem;
+  }
+  :global([data-style='calm']) .blurb {
+    color: var(--text-muted);
   }
 
   .grid {

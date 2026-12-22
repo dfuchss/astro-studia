@@ -44,7 +44,7 @@ const description = fill(need(page.data.tagDescription, 'blog.tagDescription'), 
       {items.map((post) => (
         <li>
           <a href={permalink(post.id)}>
-            <time class="mono" datetime={post.data.date.toISOString().slice(0, 10)}>
+            <time class="label" datetime={post.data.date.toISOString().slice(0, 10)}>
               {formatPostDate(post.data.date)}
             </time>
             <span>{post.data.title}</span>
@@ -52,7 +52,7 @@ const description = fill(need(page.data.tagDescription, 'blog.tagDescription'), 
         </li>
       ))}
     </ol>
-    <p class="back mono">
+    <p class="back label">
       <a href="/blog/">{page.label('back')}</a>
     </p>
   </section>
@@ -69,25 +69,35 @@ const description = fill(need(page.data.tagDescription, 'blog.tagDescription'), 
     color: var(--text-muted);
   }
 
-  /* The same 11rem label column as /blog/ and the home page lists. */
+  /* The same label column as /blog/ and the home page lists. */
   .posts {
     list-style: none;
     margin: 1.5rem 0 0;
     padding: 0;
   }
+  :global([data-style='calm']) .posts {
+    max-width: 52rem;
+  }
   .posts a {
     display: grid;
-    grid-template-columns: 11rem 1fr;
-    gap: 0 1.25rem;
-    padding: 0.7rem 0.5rem;
+    grid-template-columns: var(--label-col) 1fr;
+    gap: 0 var(--row-gap);
+    padding: 0.7rem var(--row-x);
     border-top: 1px solid var(--border);
     text-decoration: none;
     color: inherit;
     border-radius: var(--radius-s);
   }
   .posts a:hover {
-    background: var(--sec-dim);
+    background: var(--row-hover, var(--sec-dim));
     color: var(--sec-strong);
+  }
+  :global([data-style='calm']) .posts a {
+    align-items: baseline;
+    font-weight: 500;
+  }
+  :global([data-style='calm']) .posts time {
+    font-weight: 400;
   }
   .posts time {
     color: var(--text-faint);
@@ -99,6 +109,9 @@ const description = fill(need(page.data.tagDescription, 'blog.tagDescription'), 
   .back a {
     color: var(--text-muted);
     text-decoration: none;
+  }
+  .back a:hover {
+    color: var(--sec-strong);
   }
 
   @media (max-width: 38rem) {

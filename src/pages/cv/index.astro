@@ -3,6 +3,7 @@ import { FEATURES, disabled } from '../../features.ts';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Contact from '../../components/Contact.astro';
+import Disclosure from '../../components/Disclosure.astro';
 import SocialRow from '../../components/SocialRow.astro';
 import {
   cv,
@@ -48,7 +49,7 @@ const more = (count: number) => fill(label('more'), { count });
             ))}
           </ul>
         )}
-        <p class="who mono">{selfName}</p>
+        <p class="who label">{selfName}</p>
         {/* The same rows as the entry page's contact block, from
             src/data/contact.yml, so a handle added there shows up here too. */}
         <Contact layout="inline" />
@@ -65,7 +66,7 @@ const more = (count: number) => fill(label('more'), { count });
         <section class="block" id={section.id}>
           <h2>
             {section.heading}
-            {count && <span class="count mono">{count}</span>}
+            {count && <span class="count label">{count}</span>}
           </h2>
 
           {section.layout === 'cards' && (
@@ -76,7 +77,7 @@ const more = (count: number) => fill(label('more'), { count });
                     <h3>
                       {entry.url ? <a href={entry.url}>{entry.title}</a> : entry.title}
                       {entry.start && (
-                        <span class="since mono">{since(formatDate(entry.start))}</span>
+                        <span class="since label">{since(formatDate(entry.start))}</span>
                       )}
                     </h3>
                     {entry.note && <p class="detail">{entry.note}</p>}
@@ -91,15 +92,14 @@ const more = (count: number) => fill(label('more'), { count });
                 ))}
               </ul>
               {minor.length > 0 && (
-                <details class="more">
-                  <summary>{more(minor.length)}</summary>
+                <Disclosure closed={more(minor.length)} open={label('showLess')}>
                   <ul class="cards">
                     {minor.map((entry) => (
                       <li>
                         <h3>
                           {entry.url ? <a href={entry.url}>{entry.title}</a> : entry.title}
                           {entry.start && (
-                            <span class="since mono">{since(formatDate(entry.start))}</span>
+                            <span class="since label">{since(formatDate(entry.start))}</span>
                           )}
                         </h3>
                         {entry.note && <p class="detail">{entry.note}</p>}
@@ -113,7 +113,7 @@ const more = (count: number) => fill(label('more'), { count });
                       </li>
                     ))}
                   </ul>
-                </details>
+                </Disclosure>
               )}
             </>
           )}
@@ -121,9 +121,9 @@ const more = (count: number) => fill(label('more'), { count });
           {section.layout === 'courses' && courses && (
             <>
               <ul class="courses">
-                {courses.current.map((course) => (
-                  <li class="course now">
-                    <span class="sem mono">{course.semester}</span>
+                {courses.newest.map((course) => (
+                  <li class:list={['course', courses.isRunning && 'now']}>
+                    <span class="sem label">{course.semester}</span>
                     <span class="cname">
                       {course.url ? (
                         <a href={course.url} rel="noopener">
@@ -133,17 +133,20 @@ const more = (count: number) => fill(label('more'), { count });
                         course.title
                       )}
                     </span>
-                    {course.type && <span class="ctype mono">{course.type}</span>}
+                    {course.type && <span class="ctype label">{course.type}</span>}
                   </li>
                 ))}
               </ul>
               {courses.past.length > 0 && (
-                <details class="more">
-                  <summary>{page.plural('earlierCourses', courses.past.length)}</summary>
+                <Disclosure
+                  indent="var(--course-indent)"
+                  closed={page.plural('earlierCourses', courses.past.length)}
+                  open={label('showLess')}
+                >
                   <ul class="courses">
                     {courses.past.map((course) => (
                       <li class="course">
-                        <span class="sem mono">{course.semester}</span>
+                        <span class="sem label">{course.semester}</span>
                         <span class="cname">
                           {course.url ? (
                             <a href={course.url} rel="noopener">
@@ -153,11 +156,11 @@ const more = (count: number) => fill(label('more'), { count });
                             course.title
                           )}
                         </span>
-                        {course.type && <span class="ctype mono">{course.type}</span>}
+                        {course.type && <span class="ctype label">{course.type}</span>}
                       </li>
                     ))}
                   </ul>
-                </details>
+                </Disclosure>
               )}
             </>
           )}
@@ -166,12 +169,12 @@ const more = (count: number) => fill(label('more'), { count });
             <>
               <ol class:list={['entries', section.layout]}>
                 {main.map((entry) => (
-                  <li>
-                    <span class="when mono">{dateRange(entry, present)}</span>
+                  <li class:list={{ current: isCurrent(entry) }}>
+                    <span class="when label">{dateRange(entry, present)}</span>
                     <div class="what">
                       <h3>
                         {entry.title}
-                        {isCurrent(entry) && <span class="now mono">{label('now')}</span>}
+                        {isCurrent(entry) && <span class="now label">{label('now')}</span>}
                       </h3>
                       {entry.org && (
                         <p class="where">
@@ -208,16 +211,21 @@ const more = (count: number) => fill(label('more'), { count });
                 ))}
               </ol>
               {minor.length > 0 && (
-                <details class="more">
-                  <summary>{more(minor.length)}</summary>
+                <Disclosure
+                  indent={
+                    section.layout === 'timeline' ? 'var(--timeline-indent)' : 'var(--row-indent)'
+                  }
+                  closed={more(minor.length)}
+                  open={label('showLess')}
+                >
                   <ol class:list={['entries', section.layout, 'compact']}>
                     {minor.map((entry) => (
-                      <li>
-                        <span class="when mono">{dateRange(entry, present)}</span>
+                      <li class:list={{ current: isCurrent(entry) }}>
+                        <span class="when label">{dateRange(entry, present)}</span>
                         <div class="what">
                           <h3>
                             {entry.title}
-                            {isCurrent(entry) && <span class="now mono">{label('now')}</span>}
+                            {isCurrent(entry) && <span class="now label">{label('now')}</span>}
                           </h3>
                           {entry.org && (
                             <p class="where">
@@ -253,7 +261,7 @@ const more = (count: number) => fill(label('more'), { count });
                       </li>
                     ))}
                   </ol>
-                </details>
+                </Disclosure>
               )}
             </>
           )}
@@ -268,7 +276,7 @@ const more = (count: number) => fill(label('more'), { count });
   .profile {
     display: grid;
     /* Same as the home page hero: cap the text so the portrait sits beside it. */
-    grid-template-columns: minmax(0, 64ch) auto;
+    grid-template-columns: minmax(0, var(--hero-col)) auto;
     justify-content: start;
     gap: 2.5rem;
     align-items: center;
@@ -276,19 +284,30 @@ const more = (count: number) => fill(label('more'), { count });
     padding-bottom: 1.75rem;
     border-bottom: 1px solid var(--border);
   }
+  :global([data-style='calm']) .profile {
+    justify-content: space-between;
+    column-gap: 3rem;
+  }
   /* Matches the home page hero portrait exactly. */
   .profile :global(.portrait) {
-    width: 11rem;
-    height: 11rem;
+    width: var(--portrait);
+    height: var(--portrait);
     border-radius: 50%;
     object-fit: cover;
     border: 1px solid var(--sec-line);
     box-shadow: 0 0 0 6px var(--sec-dim);
   }
-  /* No cap of its own: `.profile`'s column is already 64ch, and a tighter one
+  :global([data-style='calm']) .profile :global(.portrait) {
+    border-color: var(--border-strong);
+    box-shadow: none;
+  }
+  /* No cap of its own: `.profile`'s column is already capped, and a tighter one
      would pull the summary's right edge in from the chips beside it. */
   .summary {
     color: var(--text-muted);
+  }
+  :global([data-style='calm']) .summary {
+    font-size: var(--fs-lead);
   }
   .interests {
     display: flex;
@@ -303,8 +322,21 @@ const more = (count: number) => fill(label('more'), { count });
     color: var(--text-faint);
   }
 
+  /* The date column every row shares, where the timeline's rail stands, and
+     where each layout's text starts: its disclosure lines up with that. */
   .block {
+    --date-col: 10.5rem;
+    --date-gap: 1.25rem;
+    --rail: 10.25rem;
+    --row-indent: calc(var(--date-col) + var(--date-gap));
+    --timeline-indent: var(--row-indent);
+    --course-indent: 7.5rem;
     margin-top: 3rem;
+  }
+  :global([data-style='calm']) .block {
+    --date-col: var(--label-col);
+    --date-gap: 1.5rem;
+    --rail: 10.75rem;
   }
   .block h2 {
     display: flex;
@@ -329,10 +361,9 @@ const more = (count: number) => fill(label('more'), { count });
   /* A date rail on the left, content on the right. One custom property
      positions both the dot and the line, so they cannot drift apart. */
   .timeline > li {
-    --rail: 10.25rem;
     display: grid;
-    grid-template-columns: 10.5rem 1fr;
-    gap: 0 1.25rem;
+    grid-template-columns: var(--date-col) minmax(0, 1fr);
+    gap: 0 var(--date-gap);
     padding-bottom: 1.5rem;
     position: relative;
   }
@@ -345,8 +376,13 @@ const more = (count: number) => fill(label('more'), { count });
     width: 7px;
     height: 7px;
     border-radius: 50%;
+    background: var(--bg);
+    border: 1.5px solid var(--text-faint);
+  }
+  /* The accent is for what is still going, so it says something. */
+  .timeline > li.current::before {
+    border-color: var(--sec);
     background: var(--sec);
-    box-shadow: 0 0 0 4px var(--sec-dim);
   }
   .timeline > li:not(:last-child)::after {
     content: '';
@@ -365,8 +401,8 @@ const more = (count: number) => fill(label('more'), { count });
   /* Rows: for entries with no dates, where a rail would be dots against nothing. */
   .rows > li {
     display: grid;
-    grid-template-columns: 10.5rem 1fr;
-    gap: 0 1.25rem;
+    grid-template-columns: var(--date-col) minmax(0, 1fr);
+    gap: 0 var(--date-gap);
     padding: 0.6rem 0;
     border-top: 1px solid var(--border);
   }
@@ -375,19 +411,22 @@ const more = (count: number) => fill(label('more'), { count });
     color: var(--text-faint);
     padding-top: 0.15rem;
   }
+  :global([data-style='calm']) .timeline .what {
+    padding-left: 0.75rem;
+  }
   .what h3 {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
     gap: 0.6rem;
     margin: 0 0 0.15rem;
-    font-size: 1.0625rem;
+    font-size: var(--fs-lead);
   }
   /* Scoped: `.course.now` marks a current-semester row, not a badge. */
   .what .now {
     padding: 0.1em 0.5em;
     border: 1px solid var(--sec-line);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--sec-dim);
     color: var(--sec);
     font-size: var(--fs-mono);
@@ -420,27 +459,11 @@ const more = (count: number) => fill(label('more'), { count });
   .details li::marker {
     color: var(--sec);
   }
-  .muted {
+  :global([data-style='calm']) .details li::marker {
     color: var(--text-faint);
   }
-
-  /* One disclosure style for both the collapsed tail and the past-semester run. */
-  .more {
-    margin-top: 0.5rem;
-  }
-  .more summary {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: var(--fs-mono);
-    color: var(--sec);
-    cursor: pointer;
-    padding: 0.35rem 0.7rem;
-    border: 1px solid var(--sec-line);
-    border-radius: 999px;
-    background: var(--sec-dim);
-  }
-  .more summary:hover {
-    background: color-mix(in srgb, var(--sec-dim) 160%, transparent);
+  .muted {
+    color: var(--text-faint);
   }
 
   /* A semester column, the course name and its kind: none of `timeline`,
@@ -462,11 +485,11 @@ const more = (count: number) => fill(label('more'), { count });
   }
   .ctype {
     color: var(--text-faint);
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
   }
 
-  /* The one grid of tiles on the site: a name, a "since" date and a row of
-     chips need more room than a rail-and-row shape has. Still no filled box. */
+  /* Tiles (tokens.css): a name, a "since" date and a row of chips need more
+     room than a rail-and-row shape has. */
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
@@ -476,8 +499,14 @@ const more = (count: number) => fill(label('more'), { count });
     padding: 0;
   }
   .cards > li {
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--border);
+    padding: 0.9rem var(--tile-x) var(--tile-y);
+    border: solid var(--border);
+    border-width: var(--tile-edge);
+    border-radius: var(--tile-radius);
+    background: var(--tile-bg);
+  }
+  :global([data-style='calm']) .cards {
+    gap: 1rem;
   }
   .cards h3 {
     display: flex;
@@ -490,7 +519,7 @@ const more = (count: number) => fill(label('more'), { count });
   .since {
     color: var(--text-faint);
     font-weight: 400;
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
   }
   .hl {
     display: flex;
@@ -506,39 +535,35 @@ const more = (count: number) => fill(label('more'), { count });
     }
     .profile :global(.portrait) {
       order: -1;
-      width: 7rem;
-      height: 7rem;
+      width: var(--portrait-narrow);
+      height: var(--portrait-narrow);
     }
-    /* The rail has nowhere to live once the date is above the entry. */
+    .block {
+      --row-indent: 0rem;
+      --timeline-indent: 1.25rem;
+      --course-indent: 0rem;
+    }
+    /* The dates sit above their entries and the rail moves to the left edge. */
     .timeline > li,
     .rows > li {
-      grid-template-columns: 1fr;
-      gap: 0.25rem;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
     }
-    .timeline > li::before,
-    .timeline > li::after {
-      display: none;
+    .timeline > li {
+      --rail: 3.5px;
+      padding-left: 1.25rem;
     }
+    :global([data-style='calm']) .timeline .what {
+      padding-left: 0;
+    }
+    /* Semester and type on one line, the course name under them. */
     .course {
-      grid-template-columns: 5rem 1fr;
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: 0.15rem;
     }
-    .ctype {
-      grid-column: 2;
-    }
-  }
-
-  /* The CV is the one page people print, and a collapsed disclosure prints as
-     collapsed: force every one open and hide the toggle. */
-  @media print {
-    .more[open] summary,
-    .more summary {
-      display: none;
-    }
-    .more {
-      display: block;
-    }
-    .more > *:not(summary) {
-      display: block !important;
+    .cname {
+      grid-row: 2;
+      grid-column: 1 / -1;
     }
   }
 </style>

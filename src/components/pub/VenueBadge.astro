@@ -46,7 +46,7 @@ const venue: DataEntryMap['venues'][string] | undefined = abbr ? await getEntry(
     justify-content: center;
     min-width: 4.5rem;
     padding: 0.3em 0.6em;
-    font-family: var(--font-mono);
+    font-family: var(--font-label);
     font-size: var(--fs-mono);
     font-weight: 600;
     line-height: 1.2;
@@ -60,5 +60,17 @@ const venue: DataEntryMap['venues'][string] | undefined = abbr ? await getEntry(
   }
   a.venue:hover {
     background: color-mix(in srgb, var(--brand, var(--sec)) 30%, transparent);
+  }
+
+  /* Neutral, the brand hue only a stripe on the leading edge. */
+  :global([data-style='calm']) .venue {
+    border-color: var(--border-strong);
+    background: var(--bg-1);
+    box-shadow: inset 3px 0 0 var(--brand, var(--sec));
+    color: var(--text-muted);
+  }
+  :global([data-style='calm']) a.venue:hover {
+    background: var(--bg-2);
+    color: var(--text);
   }
 </style>

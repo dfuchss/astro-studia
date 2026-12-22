@@ -47,13 +47,13 @@ const { label } = page;
           <li>
             <Metric class="metric" {...(profile ? { href: profile, rel: 'noopener' } : {})}>
               <span class="metric-value">{metric.value}</span>
-              <span class="metric-label mono">
+              <span class="metric-label label">
                 <ScholarMark />
                 {label(metric.key)}
                 <span class="sr-only"> (Google Scholar)</span>
               </span>
               {metric.asOf && (
-                <span class="metric-sub mono">
+                <span class="metric-sub label">
                   {fill(label('asOf'), { date: formatUpdated(metrics.lastUpdated) })}
                 </span>
               )}
@@ -81,7 +81,7 @@ const { label } = page;
 
     {groups.map((group) => (
       <section class="year" data-year={group.year}>
-        <h2 class="year-head mono">{group.year}</h2>
+        <h2 class="year-head label">{group.year}</h2>
         <ul class="entries">
           {group.items.map((pub) => (
             <PubEntry pub={pub} links={links} />
@@ -159,18 +159,22 @@ const { label } = page;
     margin: 1.75rem 0 0;
     padding: 0;
   }
-  /* Flat, like the home page stats: a hairline rule instead of a card. */
+  /* The same tile as the home page stats. */
   .metric {
     display: grid;
     align-content: start;
     gap: 0.15rem;
-    padding: 0.85rem 0 0;
-    border-top: 1px solid var(--border);
+    height: 100%;
+    padding: 0.85rem var(--tile-x) var(--tile-y);
+    border: solid var(--border);
+    border-width: var(--tile-edge);
+    border-radius: var(--tile-radius);
+    background: var(--tile-bg);
     text-decoration: none;
     transition: border-color var(--dur) var(--ease);
   }
   .metric:hover {
-    border-top-color: var(--sec-line);
+    border-color: var(--hover-line, var(--sec-line));
   }
   a.metric:hover .metric-label {
     color: var(--sec);
@@ -178,9 +182,13 @@ const { label } = page;
   .metric-value {
     font-family: var(--font-head);
     font-size: 2rem;
-    font-weight: 700;
+    font-weight: var(--stat-weight);
     line-height: 1.1;
-    color: var(--sec);
+    color: var(--stat-ink, var(--sec));
+  }
+  :global([data-style='calm']) .metric-value {
+    font-size: 1.75rem;
+    line-height: 1.2;
   }
   .metric-label {
     color: var(--text-faint);
@@ -188,6 +196,11 @@ const { label } = page;
   .metric-label :global(svg) {
     margin-right: 0.3em;
     vertical-align: -0.15em;
+  }
+  /* The label over its figure, as on a card. */
+  :global([data-style='calm']) .metric-label {
+    order: -1;
+    color: var(--text-muted);
   }
   .metric-sub {
     color: var(--text-faint);
@@ -206,6 +219,10 @@ const { label } = page;
     background: var(--bg-1);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-m);
+  }
+  :global([data-style='calm']) #pubsearch {
+    min-height: var(--tap);
+    border-radius: var(--radius-s);
   }
   #pubsearch:focus-visible {
     border-color: var(--sec-line);
@@ -234,10 +251,19 @@ const { label } = page;
     align-items: center;
     gap: 0.9rem;
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-mono);
+    font-family: var(--font-label);
+    font-size: var(--fs-label);
     font-weight: 500;
     color: var(--sec);
+  }
+  :global([data-style='calm']) .year-head {
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+  /* The year already draws the rule above its first entry. */
+  :global([data-style='calm']) .entries > :global(li:first-child) {
+    border-top: 0;
   }
   .year-head::after {
     content: '';

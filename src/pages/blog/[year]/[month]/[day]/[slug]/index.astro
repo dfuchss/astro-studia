@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
 import Base from '../../../../../../layouts/Base.astro';
 import Prose from '../../../../../../components/Prose.astro';
+import Lightbox from '../../../../../../components/Lightbox.astro';
 import {
   publishedPosts,
   permalink,
@@ -36,14 +37,14 @@ const { label } = await getPage('blog');
 ---
 
 <Base section="blog" title={frontmatter.title} description={frontmatter.description}>
-  <article class="wrap section">
+  <article class="wrap narrow section">
     <p class="kicker" data-sigil="none">
       <a href="/blog/">blog</a>
     </p>
 
     <header class="head">
       <h1>{frontmatter.title}</h1>
-      <p class="meta mono">
+      <p class="meta label">
         <time datetime={frontmatter.date.toISOString().slice(0, 10)}>
           {formatPostDate(frontmatter.date)}
         </time>
@@ -62,6 +63,7 @@ const { label } = await getPage('blog');
     <Prose>
       <Content />
     </Prose>
+    <Lightbox />
 
     {(older || newer) && (
       <nav class="pager" aria-label="More posts">
@@ -69,7 +71,7 @@ const { label } = await getPage('blog');
               so a lone "newer" link stays on the right where it belongs. */}
         {older ? (
           <a class="prev" href={permalink(older.id)}>
-            <span class="mono">{label('older')}</span>
+            <span class="label">{label('older')}</span>
             <span>{older.data.title}</span>
           </a>
         ) : (
@@ -77,7 +79,7 @@ const { label } = await getPage('blog');
         )}
         {newer && (
           <a class="next" href={permalink(newer.id)}>
-            <span class="mono">{label('newer')}</span>
+            <span class="label">{label('newer')}</span>
             <span>{newer.data.title}</span>
           </a>
         )}
@@ -101,6 +103,7 @@ const { label } = await getPage('blog');
   }
   h1 {
     max-width: 40ch;
+    overflow-wrap: break-word;
   }
   .meta {
     display: flex;
@@ -114,6 +117,9 @@ const { label } = await getPage('blog');
     max-width: 62ch;
     color: var(--text-muted);
     margin: 0;
+  }
+  :global([data-style='calm']) .desc {
+    font-size: var(--fs-lead);
   }
 
   .pager {
@@ -136,15 +142,23 @@ const { label } = await getPage('blog');
     color: var(--text-muted);
   }
   .pager a:hover {
-    border-color: var(--sec-line);
+    border-color: var(--hover-line, var(--sec-line));
     color: var(--sec-strong);
+  }
+  :global([data-style='calm']) .pager a:not(:hover) {
+    color: var(--text);
+  }
+  :global([data-style='calm']) .pager a {
+    font-size: var(--fs-body);
+    font-weight: 500;
   }
   .pager .next {
     text-align: right;
   }
-  .pager .mono {
+  .pager .label {
     color: var(--text-faint);
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
+    font-weight: 400;
   }
 
   @media (max-width: 34rem) {

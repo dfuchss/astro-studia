@@ -25,7 +25,7 @@ property of the list is that it is finite.
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/consts.ts`        | `SITE.url`, `email`, `repo`, `brandLogo`, `SELF`, `FOOTER`; `demoNotice: false`                                                           |
 | `src/content/pages/`   | every file: the title, brand, tagline and description in `site/`, the nav and footer rows, and each page's words                          |
-| `src/styles/`          | `tokens.css`                                                                                                                              |
+| `src/styles/`          | `tokens.css`, `calm.css`                                                                                                                  |
 | `src/data/`            | `papers.bib`, `venues.yml`, `authors.yml`, `people.yml`, `cv.yml`, `contact.yml`, `socials.yml`, `repositories.yml`, `project-groups.yml` |
 | `src/data/`, generated | `citations.yml`, `github-metadata.json`                                                                                                   |
 | `src/content/`         | `papers/`, `projects/`, `posts/`                                                                                                          |
@@ -127,9 +127,10 @@ ICSE:
   color: '#a3107c'
 ```
 
-Paste the venue's real brand colour. `VenueBadge.astro` mixes it toward white
-for the label and toward the page for the fill, so a colour chosen for a white
-conference site still reads here — you do not need to pre-lighten it.
+Paste the venue's real brand colour. In `colorful`, `VenueBadge.astro` mixes it
+toward white for the label and toward the page for the fill, so a colour chosen
+for a white conference site still reads here — you do not need to pre-lighten
+it. `calm` shows it as a stripe on a neutral badge.
 
 ## Authors and people
 
@@ -408,6 +409,16 @@ Write the tag directly — remark passes HTML through untouched:
 
 Drop `class="no-plate"` when the image _is_ dark-on-transparent line art.
 
+### The image viewer
+
+On blog posts, project pages and paper pages, a click on an image in the prose
+opens it enlarged, and arrows, arrow keys or a swipe step through the page's
+images. The caption is the image's `title`, or its `alt`. An image that links to
+its own file, as in the before/after pair, opens in the viewer; one that links
+anywhere else follows the link. The `figure` of a front matter is not part of
+it, and without JavaScript nothing changes. Its labels are in
+`src/content/pages/site/lightbox.md`.
+
 **These live in `public/`, not `src/assets/`.** Astro rewrites a relative image
 path only in markdown's own `![](…)` syntax; an `<img>` you write by hand is
 passed through exactly as typed, so a `src` into `src/assets/` would point at
@@ -436,8 +447,9 @@ nav and footer rows — is in `src/content/pages/`, one Markdown file per page:
 | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `site/site.md`                                                                                                                          | the site `title` (the `<title>` suffix, the feed's title, the project hero), the nav `brand` and `brandPrompt`, the default `description` |
 | `site/tagline.md`                                                                                                                       | the line under the name in both heroes, as Markdown — so it can carry any number of links                                                 |
-| `site/nav.md`, `site/footer.md`                                                                                                         | the nav rows; the footer's copyright holder, affiliation, link row and email label                                                        |
+| `site/nav.md`, `site/footer.md`                                                                                                         | the nav rows and `menuLabel`, the narrow screen's menu button; the footer's copyright holder, affiliation, link row and email label       |
 | `site/contact.md`, `site/publication.md`                                                                                                | words shared across pages: the contact block, a publication entry and paper page                                                          |
+| `site/lightbox.md`                                                                                                                      | the image viewer's dialog and button labels                                                                                               |
 | `home.md`, `home/profile.md`, `home/project.md`, `home/involvement.md`                                                                  | the entry page: shared stat labels, then each shape's words; `profile.md`'s body is the pitch, `involvement.md` the list                  |
 | `404.md`, `blog.md`, `cv.md`, `imprint.md`, `papers.md`, `people.md`, `pgp-key.md`, `projects.md`, `publications.md`, `repositories.md` | one page each; `404.md` holds only the chips under the theme's message                                                                    |
 
@@ -447,6 +459,10 @@ is named for. The rest is grouped by kind — `labels` for short words, `intros`
 for the sentence under a section heading, `more` for the "all … →" links,
 `plurals` for a `{ one, other }` pair — and the comments in each file say where
 each string lands.
+
+In `cv.md`, `more` labels the collapsed `minor` entries and `showLess` is what
+that button, and the one over past semesters, says while open. Both disclosures
+print open.
 
 **`{placeholders}`** are filled by the template with computed values:
 `'{count} entries,'`, `'since {date}'`. `{name}` works in every title and
@@ -466,10 +482,10 @@ feature's `Owns` column in [Features](Features.md), so deleting a switched-off
 feature's files includes its page text.
 
 What stays in the templates, deliberately: headings and the `## kicker` above
-them, `aria-label`s, `alt` text and tooltips, the labels of interactive controls
-(the copy buttons, the skip link, the filter's placeholder), separators and
-glyphs, and the footer's "built with" credit, which is the theme's branding.
-So does wording that is the theme's voice rather than the site's — text no
+them, `aria-label`s (except the menu button's and the image viewer's), `alt`
+text and tooltips, the labels of interactive controls (the copy buttons, the
+skip link, the filter's placeholder), separators and glyphs, and the footer's
+"built with" credit, which is the theme's branding. So does wording that is the theme's voice rather than the site's — text no
 owner would reasonably edit: the 404 page's title, message and description,
 the demo banner and switcher, the advice and setup notice on `/pgp-key/`, the
 "nothing to cite" sentence on a paper page, and the "no metadata yet" notes on

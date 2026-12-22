@@ -98,7 +98,7 @@ const stats = rows.filter((stat) => stat.value > 0);
         <li>
           <a href={stat.href}>
             <span class="stat-value">{formatCount(stat.value)}</span>
-            <span class="stat-label mono">
+            <span class="stat-label label">
               {stat.scholar && <ScholarMark />}
               {stat.label}
               {stat.scholar && <span class="sr-only"> (Google Scholar)</span>}
@@ -121,17 +121,21 @@ const stats = rows.filter((stat) => stat.value > 0);
        all the free width and pushes the portrait to the far edge, leaving a
        void between the two. `start` keeps the pair together, left-aligned like
        every other section on the page. */
-    grid-template-columns: minmax(0, 64ch) auto;
+    grid-template-columns: minmax(0, var(--hero-col)) auto;
     justify-content: start;
     gap: 2.5rem;
     align-items: center;
+  }
+  :global([data-style='calm']) .hero-grid {
+    justify-content: space-between;
+    column-gap: 3rem;
   }
 
   h1 {
     margin-bottom: 0.35rem;
   }
   .role {
-    font-size: 1.0625rem;
+    font-size: var(--fs-lead);
     color: var(--text-muted);
     margin-bottom: 0.9rem;
   }
@@ -139,6 +143,10 @@ const stats = rows.filter((stat) => stat.value > 0);
     max-width: 56ch;
     color: var(--text-muted);
     margin-bottom: 1.5rem;
+  }
+  :global([data-style='calm']) .pitch {
+    max-width: 60ch;
+    font-size: var(--fs-lead);
   }
   .role :global(p) {
     margin: 0;
@@ -156,12 +164,16 @@ const stats = rows.filter((stat) => stat.value > 0);
     text-align: center;
   }
   .portrait :global(img) {
-    width: 11rem;
-    height: 11rem;
+    width: var(--portrait);
+    height: var(--portrait);
     border-radius: 50%;
     object-fit: cover;
     border: 1px solid var(--sec-line);
     box-shadow: 0 0 0 6px var(--sec-dim);
+  }
+  :global([data-style='calm']) .portrait :global(img) {
+    border-color: var(--border-strong);
+    box-shadow: none;
   }
 
   .stats {
@@ -172,18 +184,23 @@ const stats = rows.filter((stat) => stat.value > 0);
     margin: 2.5rem 0 0;
     padding: 0;
   }
-  /* No box: a hairline rule over each figure, matching the dividers the rest
-     of the site uses. The number carries the emphasis, not a border. */
+  /* A tile (tokens.css): by default a hairline over each figure and no box, so
+     the number carries the emphasis. */
   .stats a {
     display: grid;
+    align-content: start;
     gap: 0.1rem;
-    padding: 0.85rem 0 0;
-    border-top: 1px solid var(--border);
+    height: 100%;
+    padding: 0.85rem var(--tile-x) var(--tile-y);
+    border: solid var(--border);
+    border-width: var(--tile-edge);
+    border-radius: var(--tile-radius);
+    background: var(--tile-bg);
     text-decoration: none;
     transition: border-color var(--dur) var(--ease);
   }
   .stats a:hover {
-    border-top-color: var(--sec-line);
+    border-color: var(--hover-line, var(--sec-line));
   }
   .stats a:hover .stat-label {
     color: var(--sec);
@@ -191,13 +208,13 @@ const stats = rows.filter((stat) => stat.value > 0);
   .stat-value {
     font-family: var(--font-head);
     font-size: 1.75rem;
-    font-weight: 700;
+    font-weight: var(--stat-weight);
     line-height: 1.15;
-    color: var(--sec);
+    color: var(--stat-ink, var(--sec));
   }
   .stat-label {
     color: var(--text-faint);
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
   }
   .stat-label :global(svg) {
     margin-right: 0.3em;
@@ -215,7 +232,7 @@ const stats = rows.filter((stat) => stat.value > 0);
       grid-template-columns: 1fr;
       gap: 1.5rem;
     }
-    /* Portrait above the text on a phone: an 11rem image beside a paragraph at
+    /* Portrait above the text on a phone: a full-size image beside a paragraph at
        that width leaves the paragraph a few characters wide. It also shrinks —
        full desktop size on a phone eats the fold. cv.astro does the same. */
     .portrait {
@@ -223,8 +240,8 @@ const stats = rows.filter((stat) => stat.value > 0);
       text-align: left;
     }
     .portrait :global(img) {
-      width: 7rem;
-      height: 7rem;
+      width: var(--portrait-narrow);
+      height: var(--portrait-narrow);
     }
   }
 </style>

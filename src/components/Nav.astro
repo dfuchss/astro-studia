@@ -1,7 +1,7 @@
 ---
 import { SITE, type Section } from '../consts.ts';
 import { intrinsic } from '../lib/images.ts';
-import { navLinks, siteText } from '../lib/pages.ts';
+import { getPage, navLinks, need, siteText } from '../lib/pages.ts';
 
 interface Props {
   section?: Section;
@@ -11,6 +11,7 @@ const { section } = Astro.props;
 
 // The rows are src/content/pages/site/nav.md, the wordmark site/site.md.
 const nav = await navLinks();
+const menuLabel = need((await getPage('site/nav')).data.menuLabel, 'site/nav.menuLabel');
 const { brand, brandPrompt } = await siteText();
 
 /* The height is set here; the width follows from the file's aspect ratio, read
@@ -23,7 +24,7 @@ const logoWidth = natural ? Math.round((natural.width / natural.height) * LOGO_H
 
 <header class="nav">
   <div class="wrap inner">
-    <a class="brand mono" href="/">
+    <a class="brand label" href="/">
       {
         /* alt is derived: beside the wordmark the mark is decoration, and in
            place of it the mark IS the name. */
@@ -49,8 +50,21 @@ const logoWidth = natural ? Math.round((natural.width / natural.height) * LOGO_H
       }
     </a>
 
+    <button
+      class="nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="nav-links"
+      aria-label={menuLabel}
+    >
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+        <path class="bars" d="M4 7h16M4 12h16M4 17h16"></path>
+        <path class="cross" d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+
     <nav aria-label="Primary">
-      <ul>
+      <ul id="nav-links">
         {nav.map((item) => (
           <li>
             <a
@@ -68,12 +82,28 @@ const logoWidth = natural ? Math.round((natural.width / natural.height) * LOGO_H
 </header>
 
 <script>
-  // On a phone the links scroll sideways; start with the current one in view.
-  for (const row of document.querySelectorAll<HTMLElement>('nav')) {
-    const current = row.querySelector<HTMLElement>('[aria-current="page"]');
-    if (current && row.scrollWidth > row.clientWidth) {
-      row.scrollLeft = current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2;
-    }
+  // Narrow screens: the button opens the links as a panel under the bar. With
+  // JS off the button stays hidden and the links wrap (see the CSS).
+  const header = document.querySelector<HTMLElement>('header.nav');
+  const toggle = header?.querySelector<HTMLButtonElement>('.nav-toggle');
+
+  if (header && toggle) {
+    const isOpen = () => header.classList.contains('is-open');
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      header.classList.toggle('is-open', open);
+    };
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !isOpen()) return;
+      setOpen(false);
+      toggle.focus();
+    });
+    // A link in the panel and a click outside the bar both close it.
+    document.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      if (!header.contains(target) || target.closest('a')) setOpen(false);
+    });
   }
 </script>
 
@@ -85,6 +115,9 @@ const logoWidth = natural ? Math.round((natural.width / natural.height) * LOGO_H
     background: color-mix(in srgb, var(--bg) 78%, transparent);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
+  }
+  :global([data-style='calm']) .nav {
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
   }
 
   .inner {
@@ -117,9 +150,13 @@ const logoWidth = natural ? Math.round((natural.width / natural.height) * LOGO_H
   .brand:hover {
     color: var(--sec-strong);
   }
+  :global([data-style='calm']) .brand {
+    font-size: var(--fs-body);
+    letter-spacing: -0.01em;
+  }
 
-  /* No hamburger: short items simply wrap onto a second line. margin-left:auto
-     plus flex-end is what keeps them at the right edge once they do. */
+  /* margin-left:auto plus flex-end keeps the links at the right edge should
+     they need a second line. */
   nav {
     margin-left: auto;
   }
@@ -133,10 +170,10 @@ const logoWidth = natural ? Math.round((natural.width / natural.height) * LOGO_H
     padding: 0;
   }
 
-  ul a {
+  nav a {
     display: block;
-    font-family: var(--font-mono);
-    font-size: var(--fs-mono);
+    font-family: var(--font-label);
+    font-size: var(--fs-label);
     color: var(--text-muted);
     text-decoration: none;
     padding: 0.35rem 0;
@@ -145,39 +182,123 @@ const logoWidth = natural ? Math.round((natural.width / natural.height) * LOGO_H
 
   /* Each item previews its destination's accent: the link's own `data-section`
      has already re-pointed --sec inside this element, so one rule covers all. */
-  ul a:hover,
-  ul a[aria-current='page'] {
+  nav a:hover,
+  nav a[aria-current='page'] {
     color: var(--sec);
     border-bottom-color: var(--sec-line);
   }
 
-  /* Phones: the brand gets its own row and the links one scrollable row under
-     it, edge to edge, so the sticky bar stays two rows high however many
-     items there are. The fade on the right says there is more. */
-  @media (max-width: 48rem) {
+  .nav-toggle {
+    display: none;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    margin-right: -0.6rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .nav-toggle:hover {
+    background: var(--bg-2);
+  }
+  .nav-toggle svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+  }
+  .nav-toggle .cross,
+  .is-open .nav-toggle .bars {
+    display: none;
+  }
+  .is-open .nav-toggle .cross {
+    display: inline;
+  }
+
+  /* `calm` marks the current page on the bar's bottom edge. */
+  @media (min-width: 52.01rem) {
+    :global([data-style='calm']) .inner {
+      gap: 0 1rem;
+    }
+    :global([data-style='calm']) ul {
+      gap: 0 1.5rem;
+    }
+    :global([data-style='calm']) nav a {
+      display: flex;
+      align-items: center;
+      min-height: 3.5rem;
+      padding: 0;
+      border: 0;
+      font-weight: 500;
+    }
+    :global([data-style='calm']) nav a:is(:hover, [aria-current='page']) {
+      color: var(--text);
+    }
+    :global([data-style='calm']) nav a[aria-current='page'] {
+      box-shadow: inset 0 -2px 0 var(--sec);
+    }
+    :global([data-style='calm']) nav a:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  /* Narrow screens. With JS: a menu button and a full-width panel that drops
+     over the page, so opening it never pushes the content down. Without JS:
+     the links wrap under the brand. */
+  @media (max-width: 52rem) {
     .inner {
-      gap: 0.25rem;
-      padding-block: 0.6rem 0;
+      gap: 0 1rem;
+    }
+    .brand {
+      min-height: var(--tap);
     }
     nav {
-      position: relative;
-      flex: 1 0 100%;
-      margin: 0 calc(-1 * var(--gutter));
-      padding-inline: var(--gutter);
-      overflow-x: auto;
-      scrollbar-width: none;
-      mask-image: linear-gradient(to right, #000 calc(100% - var(--gutter)), transparent);
+      margin-left: 0;
     }
-    nav::-webkit-scrollbar {
-      display: none;
-    }
-    nav ul {
-      flex-wrap: nowrap;
+    ul {
       justify-content: flex-start;
-      width: max-content;
     }
     nav a {
-      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      min-height: var(--tap);
+    }
+
+    :global(html.js) .nav-toggle {
+      display: grid;
+    }
+    :global(html.js) nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border-strong);
+      box-shadow: 0 16px 32px rgb(0 0 0 / 45%);
+    }
+    :global(html.js) .is-open nav {
+      display: block;
+    }
+    :global(html.js) ul {
+      flex-direction: column;
+      gap: 0;
+      padding: 0.25rem 0 0.75rem;
+    }
+    :global(html.js) nav a {
+      padding-inline: var(--gutter);
+      font-size: var(--fs-body);
+      border-bottom: 0;
+      border-left: 2px solid transparent;
+    }
+    :global(html.js) nav a:is(:hover, [aria-current='page']) {
+      background: var(--bg-1);
+    }
+    :global(html.js) nav a[aria-current='page'] {
+      border-left-color: var(--sec);
     }
   }
 </style>

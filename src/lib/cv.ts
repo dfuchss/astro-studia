@@ -125,16 +125,34 @@ export function semesterKey(semester: string): number {
   return year * 10 + (semester.startsWith('WS') ? 1 : 0);
 }
 
-/** A `courses` section's entries, newest semester first, split into the
-    current term and everything before it. */
-export function groupCourses(entries: CvEntry[]): { current: CvEntry[]; past: CvEntry[] } {
+/** The semesterKey of the semester running on `date`, in German university
+    terms: summer April to September, winter October to March. */
+export function runningSemesterKey(date: Date): number {
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  if (month >= 10) return year * 10 + 1;
+  if (month >= 4) return year * 10;
+  return (year - 1) * 10 + 1;
+}
+
+/** A `courses` section's entries, newest semester first, split into the newest
+    term and everything before it. `isRunning` says whether that newest term is
+    under way as of the build, so an old one is not highlighted as current. */
+export function groupCourses(entries: CvEntry[]): {
+  newest: CvEntry[];
+  past: CvEntry[];
+  isRunning: boolean;
+} {
   const sorted = [...entries].sort(
     (first, second) => semesterKey(second.semester ?? '') - semesterKey(first.semester ?? ''),
   );
-  const currentSemester = sorted[0]?.semester;
+  const newestSemester = sorted[0]?.semester;
   return {
-    current: sorted.filter((course) => course.semester === currentSemester),
-    past: sorted.filter((course) => course.semester !== currentSemester),
+    newest: sorted.filter((course) => course.semester === newestSemester),
+    past: sorted.filter((course) => course.semester !== newestSemester),
+    isRunning:
+      newestSemester !== undefined &&
+      semesterKey(newestSemester) === runningSemesterKey(new Date()),
   };
 }
 

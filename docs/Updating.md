@@ -66,6 +66,10 @@ replaced:
 
 Then `git commit` to finish the merge.
 
+A site from before the styles existed changes its look with that merge, because
+`calm` is the default. To keep the old one, set `style: 'colorful'` in
+`src/consts.ts` — see [Theming](Theming.md#choosing-a-style).
+
 ## Just one fix
 
 To take one commit and nothing else, use `cherry-pick`. It works with or without

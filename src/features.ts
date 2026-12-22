@@ -35,7 +35,7 @@ export const FEATURES = {
   socials: true,
   /** A page for your public key: fingerprint, key id, download, and the armored block inline. */
   pgp: true,
-  /** The two-button switcher and the second entry page that show both styles. */
+  /** The switcher for entry page and style, and the second entry page. */
   demo: true,
   /** A site notice. Several jurisdictions require one; Germany certainly does. */
   imprint: true,

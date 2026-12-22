@@ -1,6 +1,6 @@
 /*
  * Reset-ish base, element styles, and the primitives every page uses:
- *   .wrap .section .card .chip .kicker .mono .jump .scroll-x
+ *   .wrap .section .card .chip .kicker .label .mono .jump .scroll-x
  *   .sr-only .skip-link .reveal
  * Everything else is a scoped <style> block in the component. docs/Theming.md.
  */
@@ -191,20 +191,20 @@ th {
   border: 1px solid var(--sec-line);
   border-radius: 0 0 var(--radius-s) var(--radius-s);
   padding: 0.6rem 1rem;
-  font-family: var(--font-mono);
-  font-size: var(--fs-mono);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
   transition: translate var(--dur) var(--ease);
 }
 .skip-link:focus {
   translate: -50% 0;
 }
 
-/* mono eyebrow label: "$ whoami", "## publications" */
+/* eyebrow label: "$ whoami", "## publications" */
 .kicker {
   display: inline-flex;
   align-items: center;
   gap: 0.5ch;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: var(--fs-mono);
   color: var(--sec);
   letter-spacing: 0.02em;
@@ -221,21 +221,26 @@ th {
   content: none;
 }
 
+/* Code, keys and ids. Interface labels take .label, which a style may re-point. */
 .mono {
   font-family: var(--font-mono);
   font-size: var(--fs-mono);
+}
+.label {
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 0.4ch;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: var(--fs-mono);
   line-height: 1;
   padding: 0.4em 0.7em;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bg-2);
   color: var(--text-muted);
   text-decoration: none;
@@ -258,7 +263,7 @@ a.chip:hover {
   margin: 1.5rem 0 0;
 }
 .jump span {
-  color: var(--sec);
+  color: var(--chip-count, var(--sec));
 }
 
 .card {
@@ -274,6 +279,23 @@ a.chip:hover {
 }
 .section + .section {
   padding-top: 0;
+}
+
+/* ---------- touch ---------- */
+@media (pointer: coarse) {
+  a.chip,
+  button.chip {
+    min-height: var(--tap);
+  }
+  /* A larger hit area for the small icons, without moving the line box. */
+  .title-icon {
+    position: relative;
+  }
+  .title-icon::after {
+    content: '';
+    position: absolute;
+    inset: -0.75rem -0.2rem;
+  }
 }
 
 /* ---------- scroll reveal ---------- */

@@ -33,7 +33,7 @@ const maxWidth = isVector ? 'var(--measure)' : `${src.width}px`;
         <span class="dot" />
         <span class="dot" />
         <span class="dot" />
-        <span class="frame-label mono">{frame}</span>
+        <span class="frame-label label">{frame}</span>
       </div>
     )}
     <Image
@@ -61,7 +61,7 @@ const maxWidth = isVector ? 'var(--measure)' : `${src.width}px`;
     border: 1px solid var(--border);
   }
   .has-plate img {
-    background: #fff;
+    background: var(--plate);
     padding: 0.9rem;
   }
 
@@ -100,7 +100,7 @@ const maxWidth = isVector ? 'var(--measure)' : `${src.width}px`;
   .frame-label {
     margin-left: 0.5rem;
     color: var(--text-faint);
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
   }
   figcaption {
     margin-top: 0.6rem;

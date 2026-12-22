@@ -36,6 +36,7 @@ flags, and the per-feature table of what each one owns.
 | Field        | Is                                                                                                                                                                                                                                           |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `url`        | The site's address, **no trailing slash**, path included. The first field to set — see below. A `SITE_URL` environment variable overrides it for one build, for a preview host ([Deploying](Deploying.md#a-second-host-for-the-same-build)). |
+| `style`      | `'calm'` (one accent, neutral tiles) or `'colorful'` (a hue per section), rendered as `<html data-style>` — see [Theming](Theming.md#choosing-a-style).                                                                                      |
 | `brandLogo`  | `{ src, replacesWordmark? }` or `null` — see below. The wordmark itself is text: `brand` in `src/content/pages/site/site.md`.                                                                                                                |
 | `lang`       | `<html lang>`.                                                                                                                                                                                                                               |
 | `locale`     | Passed to every date and number format on the site. Explicit because `toLocaleString()`'s default follows the _build machine's_ locale, so your laptop and CI would disagree.                                                                |
@@ -120,8 +121,9 @@ with the bolding in `src/components/pub/PubEntry.astro`.
 `SECTIONS` lists the areas the site has, and `Section` is its union type.
 Whatever lands on `<body data-section>` re-points the neutral `--sec-*` aliases
 at one accent family in `src/styles/tokens.css`, so one set of components
-recolours itself per area. Nav links carry the attribute too, which is how each
-one previews the colour of the page it leads to. It is a list rather than a bare
+recolours itself per area in the `colorful` style; `calm` resolves them all to
+one accent. Nav links carry the attribute too, which is how each one previews
+the colour of the page it leads to. It is a list rather than a bare
 union so the `section` of each nav row in `src/content/pages/site/nav.md` is
 validated against it.
 
@@ -268,8 +270,9 @@ page is order in the file.
 A section renders as a **timeline** (a date rail) if any entry carries a date, or
 **rows** (no rail) otherwise, unless `layout:` names one of the two other shapes:
 `cards`, a grid for entries with a name, an optional since-date and highlight
-chips; or `courses`, a semester-grouped grid where the current semester stays open
-and earlier ones collapse.
+chips; or `courses`, a semester-grouped grid where the newest semester stays open
+and earlier ones collapse. The newest one is highlighted only while it is running
+on the day of the build.
 
 `count:` puts a noun beside the heading — "Rhetorical instruction 24 courses".
 Opt-in, and only worth it where the number is itself the point: a bare count on
@@ -280,7 +283,8 @@ Every field of an entry except `title` is optional: `org`, `url`, `start`, `end`
 `current: true`, which renders "– present" and a `now` badge and is what the
 entry page's "where" row reads, and `minor: true`, which sends a long run of
 repeated low-value entries into a collapsed "N more" disclosure instead of
-burying the ones that matter. An entry with a `start` and no `end` is a single
+burying the ones that matter. On a timeline only `current` entries get an accent
+dot. An entry with a `start` and no `end` is a single
 date, not an open range: a degree or a prize is not "to the present".
 
 The file's own header documents every field with an example. Read that before

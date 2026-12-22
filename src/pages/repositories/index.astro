@@ -46,7 +46,7 @@ const fetched = new Intl.DateTimeFormat(SITE.locale, {
            as a divider between things that are not a series. */
       <div class="ghuser card">
         <div class="ghuser-main">
-          <p class="ghname mono">
+          <p class="ghname label">
             <a href={user.htmlUrl} rel="noopener me">
               @{user.login}
             </a>
@@ -55,15 +55,15 @@ const fetched = new Intl.DateTimeFormat(SITE.locale, {
         </div>
         <dl class="stats">
           <div>
-            <dt class="mono">{label('repos')}</dt>
+            <dt class="label">{label('repos')}</dt>
             <dd>{fmt.format(user.publicRepos)}</dd>
           </div>
           <div>
-            <dt class="mono">{label('followers')}</dt>
+            <dt class="label">{label('followers')}</dt>
             <dd>{fmt.format(user.followers)}</dd>
           </div>
           <div>
-            <dt class="mono">{label('replication')}</dt>
+            <dt class="label">{label('replication')}</dt>
             <dd>{fmt.format(zenodo.length)}</dd>
           </div>
         </dl>
@@ -73,7 +73,7 @@ const fetched = new Intl.DateTimeFormat(SITE.locale, {
     {repos.length > 0 && (
       <section class="block">
         <h2>
-          Maintained code <span class="count mono">{repos.length}</span>
+          Maintained code <span class="count label">{repos.length}</span>
         </h2>
         <ul class="grid">
           {repos.map(({ full, meta }) => (
@@ -88,7 +88,7 @@ const fetched = new Intl.DateTimeFormat(SITE.locale, {
                     {meta.description}
                   </p>
                 )}
-                <p class="repo-meta mono">
+                <p class="repo-meta label">
                   {meta?.language && (
                     <span class="lang">
                       <span
@@ -109,7 +109,7 @@ const fetched = new Intl.DateTimeFormat(SITE.locale, {
             </li>
           ))}
         </ul>
-        <p class="fresh mono">
+        <p class="fresh label">
           {fill(label('captured'), { date: fetched })}
           {stale > 0 && (
             <>
@@ -124,7 +124,7 @@ const fetched = new Intl.DateTimeFormat(SITE.locale, {
     {zenodo.length > 0 && (
       <section class="block">
         <h2>
-          Replication packages <span class="count mono">{zenodo.length}</span>
+          Replication packages <span class="count label">{zenodo.length}</span>
         </h2>
         <p class="blurb">{label('replicationIntro')}</p>
         <ul class="doi-list">
@@ -152,6 +152,10 @@ const fetched = new Intl.DateTimeFormat(SITE.locale, {
     font-size: var(--fs-small);
     color: var(--text-faint);
   }
+  :global([data-style='calm']) .blurb {
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
 
   .ghuser {
     display: flex;
@@ -165,6 +169,9 @@ const fetched = new Intl.DateTimeFormat(SITE.locale, {
     margin: 0 0 0.2rem;
     font-size: 1rem;
   }
+  :global([data-style='calm']) .ghname {
+    font-weight: 600;
+  }
   .ghname a {
     text-decoration: none;
   }
@@ -175,7 +182,8 @@ const fetched = new Intl.DateTimeFormat(SITE.locale, {
   }
   .stats {
     display: flex;
-    gap: 1.75rem;
+    flex-wrap: wrap;
+    gap: 1rem 1.75rem;
     margin: 0;
   }
   .stats dt {
@@ -186,8 +194,8 @@ const fetched = new Intl.DateTimeFormat(SITE.locale, {
     margin: 0;
     font-family: var(--font-head);
     font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--sec);
+    font-weight: var(--stat-weight);
+    color: var(--stat-ink, var(--sec));
     line-height: 1.2;
   }
 
@@ -215,20 +223,26 @@ const fetched = new Intl.DateTimeFormat(SITE.locale, {
     margin: 1.25rem 0 0;
     padding: 0;
   }
-  /* Flat, like the rest of the site: a hairline rule instead of a filled tile. */
+  /* A tile (tokens.css), as on /projects/. */
   .repo {
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
     height: 100%;
-    padding: 0.9rem 0 0;
-    border-top: 1px solid var(--border);
+    padding: 0.9rem var(--tile-x) var(--tile-y);
+    border: solid var(--border);
+    border-width: var(--tile-edge);
+    border-radius: var(--tile-radius);
+    background: var(--tile-bg);
     text-decoration: none;
     color: inherit;
-    transition: border-color var(--dur) var(--ease);
+    transition:
+      border-color var(--dur) var(--ease),
+      background var(--dur) var(--ease);
   }
   .repo:hover {
-    border-top-color: var(--sec-line);
+    border-color: var(--hover-line, var(--sec-line));
+    background: var(--tile-bg-hover);
   }
   .repo:hover .repo-name,
   .repo:hover strong {
@@ -263,7 +277,7 @@ const fetched = new Intl.DateTimeFormat(SITE.locale, {
        rows line up across columns whatever length the descriptions are. */
     margin: auto 0 0;
     color: var(--text-faint);
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
   }
   .lang {
     display: inline-flex;
@@ -282,7 +296,7 @@ const fetched = new Intl.DateTimeFormat(SITE.locale, {
   .fresh {
     margin: 1rem 0 0;
     color: var(--text-faint);
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
   }
 
   .doi-list {
@@ -296,22 +310,25 @@ const fetched = new Intl.DateTimeFormat(SITE.locale, {
     align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-    padding: 0.65rem 0.25rem;
+    padding: 0.65rem calc(var(--row-x) / 2);
     border-top: 1px solid var(--border);
     text-decoration: none;
     color: inherit;
   }
   .doi:hover {
-    background: var(--sec-dim);
+    background: var(--row-hover, var(--sec-dim));
   }
   .doi-name {
     font-size: var(--fs-small);
+  }
+  :global([data-style='calm']) .doi-name {
+    font-weight: 500;
   }
   .doi:hover .doi-name {
     color: var(--sec-strong);
   }
   .doi-id {
     color: var(--text-faint);
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
   }
 </style>

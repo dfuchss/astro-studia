@@ -150,6 +150,17 @@ const links: Link[] = profiles.flatMap((profile) =>
     display: grid;
     place-items: center;
   }
+  :global([data-style='calm']) .social {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  @media (pointer: coarse) {
+    .social,
+    :global([data-style='calm']) .social {
+      width: var(--tap);
+      height: var(--tap);
+    }
+  }
   .social svg {
     fill: currentColor;
   }

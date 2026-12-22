@@ -4,7 +4,8 @@
  *   npm run screenshots [-- http://localhost:4321/astro-studia]
  *
  * Needs a Chromium-family browser; set CHROME to pick one. The base URL
- * defaults to the live demo.
+ * defaults to the live demo, and has to have the `demo` feature on for the
+ * `?style=` shots.
  */
 import sharp from 'sharp';
 import { execFile, spawnSync } from 'node:child_process';
@@ -18,7 +19,11 @@ const run = promisify(execFile);
 const OUT = join(process.cwd(), '.github', 'media');
 const base = (process.argv[2] ?? 'https://dfuchss.github.io/astro-studia').replace(/\/+$/, '');
 
+/* Every shot names its style: the demo remembers `?style=`, so one without it
+   could inherit the style of an earlier shot. The colorful one goes first, to leave
+   a reused browser profile in the default. */
 const pages = [
+  ['home-colorful', '/', 'colorful'],
   ['home', '/'],
   ['project', '/demo/project/'],
   ['publications', '/publications/'],
@@ -26,7 +31,7 @@ const pages = [
   ['cv', '/cv/'],
 ];
 
-const macApps = ['Google Chrome', 'Chromium', 'Microsoft Edge'];
+const macApps = ['Google Chrome', 'Chromium', 'Microsoft Edge', 'Brave Browser'];
 const linuxBins = ['google-chrome', 'chromium', 'chromium-browser'];
 
 function findBrowser() {
@@ -49,9 +54,9 @@ if (!browser) {
 
 const tmp = await mkdtemp(join(tmpdir(), 'screenshots-'));
 try {
-  for (const [name, path] of pages) {
+  for (const [name, path, style = 'calm'] of pages) {
     const png = join(tmp, `${name}.png`);
-    const url = base + path;
+    const url = `${base}${path}?style=${style}`;
     try {
       await run(
         browser,
@@ -59,6 +64,8 @@ try {
           '--headless=new',
           '--disable-gpu',
           '--hide-scrollbars',
+          // Entries fade in on scroll; a shot taken mid-fade shows them half there.
+          '--force-prefers-reduced-motion',
           '--force-device-scale-factor=2',
           '--window-size=1280,900',
           `--screenshot=${png}`,

@@ -46,4 +46,8 @@ const page = await getPage('people');
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
     gap: 0.75rem 2rem;
   }
+  :global([data-style='calm']) .grid {
+    gap: 1rem;
+    padding: 0;
+  }
 </style>

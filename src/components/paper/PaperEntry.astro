@@ -120,7 +120,7 @@ const inParts = [
             {...(scholarUrl ? { href: scholarUrl, rel: 'noopener' } : {})}
           >
             <ScholarMark />
-            <span class="count mono" aria-hidden="true">
+            <span class="count label" aria-hidden="true">
               {formatCount(cites)}
             </span>
             <span class="sr-only">
@@ -222,7 +222,7 @@ const inParts = [
     padding-top: 0.2rem;
   }
   .title {
-    font-size: 1.0625rem;
+    font-size: var(--fs-lead);
     font-weight: 600;
     margin: 0 0 0.2rem;
     line-height: 1.35;
@@ -235,6 +235,11 @@ const inParts = [
     color: var(--sec-strong);
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  /* Underlined at rest, as on /publications/. */
+  :global([data-style='calm']) .title-link:not(:hover) {
+    text-decoration: underline;
+    text-decoration-color: var(--sec-line);
   }
   .authors,
   .venue-line {

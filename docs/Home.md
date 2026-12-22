@@ -3,7 +3,8 @@
 An academic website template: a bibliography parsed from BibTeX, a page per
 paper, projects, a blog, a CV, a people roster. Built with
 [Astro](https://astro.build/), and with **no UI framework, no CSS framework and
-no theme layer**. Dark only.
+no theme layer**. Dark only, in two styles: `colorful`, a hue per section, or
+`calm`, one accent on neutral tiles.
 
 Every line of it is source in your own repository. There is no package boundary
 between you and the markup, which means there is also nothing to wait for when
@@ -64,7 +65,7 @@ once to make it exist.
 | [Quickstart](Quickstart.md)       | clone, pick features, first build, first deploy — in that order                       |
 | [Configuration](Configuration.md) | every knob in `src/consts.ts`, and what each file in `src/data/` is                   |
 | [Content](Content.md)             | the seven collections, their schemas, and what markdown can express                   |
-| [Theming](Theming.md)             | the palette, the section accents, the widths, the primitives                          |
+| [Theming](Theming.md)             | the two styles, their palettes, the section accents, the widths, the primitives       |
 | [Features](Features.md)           | what a flag in `src/features.ts` does, its dependencies, and what belongs to what     |
 | [Deploying](Deploying.md)         | GitHub Pages, base paths, the URL policy, what stays in `public/`                     |
 | [Verification](Verification.md)   | what each check asserts, and why it is written the way it is                          |

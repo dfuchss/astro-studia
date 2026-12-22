@@ -31,7 +31,7 @@ const initials = d.title
         /* 1x and 2x: the logo is small at a fixed size, so retina is cheap. */
         <Image class="logo" src={d.logo} alt="" width={44} height={44} densities={[1, 2]} />
       ) : (
-        <span class="logo fallback mono" aria-hidden="true">
+        <span class="logo fallback label" aria-hidden="true">
           {initials}
         </span>
       )}
@@ -56,21 +56,27 @@ const initials = d.title
     list-style: none;
   }
 
-  /* Flat, like the rest of the site: a hairline rule, not a filled tile. The
+  /* A tile (tokens.css): by default a hairline rule, not a filled box. The
      whole card is the link, so there is no small target in a big clickable box. */
   .hit {
     display: grid;
     gap: 0.6rem;
     height: 100%;
     align-content: start;
-    padding: 1rem 0 0;
-    border-top: 1px solid var(--border);
+    padding: 1rem var(--tile-x) var(--tile-y);
+    border: solid var(--border);
+    border-width: var(--tile-edge);
+    border-radius: var(--tile-radius);
+    background: var(--tile-bg);
     text-decoration: none;
     color: inherit;
-    transition: border-color var(--dur) var(--ease);
+    transition:
+      border-color var(--dur) var(--ease),
+      background var(--dur) var(--ease);
   }
   .hit:hover {
-    border-top-color: var(--sec-line);
+    border-color: var(--hover-line, var(--sec-line));
+    background: var(--tile-bg-hover);
   }
   .hit:hover h3 {
     color: var(--sec-strong);
@@ -98,10 +104,15 @@ const initials = d.title
     font-weight: 600;
     font-size: 0.9rem;
   }
+  :global([data-style='calm']) .fallback {
+    background: var(--bg-2);
+    border-color: var(--border);
+    color: var(--text-muted);
+  }
 
   h3 {
     margin: 0;
-    font-size: 1.0625rem;
+    font-size: var(--fs-lead);
     line-height: 1.3;
   }
   .out {

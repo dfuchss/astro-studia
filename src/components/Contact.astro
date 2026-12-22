@@ -63,14 +63,14 @@ const external = (href?: string) => (href?.startsWith('http') ? 'noopener' : und
 ---
 
 {layout === 'inline' ? (
-  <p class="inline mono">
+  <p class="inline label">
     {rows.map((row) => (
       <span class="pair">
         <span class="ilabel">{row.label}</span>
         {row.address ? (
           <Email address={row.address} />
         ) : row.href ? (
-          <a href={row.href} rel={external(row.href)}>
+          <a class={row.mono ? 'mono' : undefined} href={row.href} rel={external(row.href)}>
             {row.text}
           </a>
         ) : (
@@ -83,7 +83,7 @@ const external = (href?: string) => (href?.startsWith('http') ? 'noopener' : und
   <dl class="contact">
     {rows.map((row) => (
       <div class="line">
-        <dt class="mono">{row.label}</dt>
+        <dt class="label">{row.label}</dt>
         <dd class:list={[row.mono && 'mono']}>
           {row.address ? (
             <Email address={row.address} />
@@ -102,7 +102,7 @@ const external = (href?: string) => (href?.startsWith('http') ? 'noopener' : und
 )}
 
 {FEATURES.cv && layout === 'rows' && (
-  <p class="more mono">
+  <p class="more label">
     <a href={CV}>{contact.text('more', 'cv')}</a>
   </p>
 )}
@@ -110,22 +110,25 @@ const external = (href?: string) => (href?.startsWith('http') ? 'noopener' : und
 <style>
   .contact {
     margin: 1.25rem 0 0;
-    max-width: 46rem;
+    max-width: var(--measure);
   }
   /* The label column is --label-col, the same token src/pages/index.astro's
      post list uses, so the two lists line up where they sit on one page. */
   .contact .line {
     display: grid;
     grid-template-columns: var(--label-col) 1fr;
-    gap: 0 1.25rem;
-    padding: 0.6rem 0.5rem;
+    gap: 0 var(--row-gap);
+    padding: var(--row-y) var(--row-x);
     border-top: 1px solid var(--border);
     align-items: baseline;
     font-size: var(--fs-small);
     transition: border-color var(--dur) var(--ease);
   }
   .contact .line:hover {
-    border-top-color: var(--sec-line);
+    border-top-color: var(--hover-line, var(--sec-line));
+  }
+  :global([data-style='calm']) .contact .line {
+    font-size: var(--fs-body);
   }
   .contact dt {
     color: var(--text-faint);
@@ -139,12 +142,23 @@ const external = (href?: string) => (href?.startsWith('http') ? 'noopener' : und
   .muted {
     color: var(--text-faint);
   }
+  /* The note beside a key id is prose, not part of the id. */
+  :global([data-style='calm']) .mono .muted {
+    font-family: var(--font-label);
+    font-size: var(--fs-body);
+  }
 
   .more {
     margin: 1.25rem 0 0;
   }
   .more a {
     text-decoration: none;
+  }
+  :global([data-style='calm']) .more {
+    font-weight: 500;
+  }
+  :global([data-style='calm']) .more a:hover {
+    text-decoration: underline;
   }
 
   /* The inline layout: pairs on one wrapping line, each label a faint prefix

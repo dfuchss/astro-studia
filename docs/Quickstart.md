@@ -29,7 +29,7 @@ the test suite.
 
 Do the five steps below in order.
 
-## 1. Set `SITE.url`, and look at both entry-page shapes
+## 1. Set `SITE.url`, and look at both shapes and styles
 
 **Set `SITE.url` in `src/consts.ts` first: it is the only edit here that fails
 silently.** `astro.config.ts` derives `base` from its path, and
@@ -47,9 +47,14 @@ The template carries two front pages and shows you both:
 - `/demo/project/` is the **project** shape — a centred logo, a pitch, sub-projects,
   a people roster.
 
+There are also two styles, and the strip under the nav of either page switches
+between them: `calm`, the default, one accent on neutral tiles, and `colorful`, a
+hue per section. The buttons only change your browser's view; set the one you want as
+`SITE.style` in `src/consts.ts` — see [Theming](Theming.md#choosing-a-style).
+
 Both shapes live in the same file, `src/pages/index.astro`, always — which one
-renders at `/` is `HOME_SHAPE` in `src/features.ts`. The switcher above the
-hero links the two. Decide which one you want now: step 3 sets `HOME_SHAPE`
+renders at `/` is `HOME_SHAPE` in `src/features.ts`. The same strip
+links the two. Decide which one you want now: step 3 sets `HOME_SHAPE`
 for you, and with the `demo` feature off there is no switcher to compare them
 with afterwards.
 
@@ -59,8 +64,8 @@ Nothing here is a code change; all of it is one file each.
 
 | #   | Edit                       | For                                                                                                                |
 | --- | -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 1   | `src/consts.ts`            | The rest of it: `email`, `repo`, `SELF`, `brandLogo`. Set `demoNotice: false` when done.                           |
-| 2   | `src/styles/tokens.css`    | One base hex per accent family. See [Theming](Theming.md).                                                         |
+| 1   | `src/consts.ts`            | The rest of it: `style`, `email`, `repo`, `SELF`, `brandLogo`. Set `demoNotice: false` when done.                  |
+| 2   | `src/styles/calm.css`      | `--accent` and its three roles; for `colorful`, `tokens.css`. See [Theming](Theming.md).                           |
 | 3   | `src/data/`                | `papers.bib`, `venues.yml`, `cv.yml`, `contact.yml`, `socials.yml`.                                                |
 | 4   | `src/content/`             | Your paper pages, projects and posts.                                                                              |
 | 5   | `src/assets/portrait.*`    | Your photo. The filename is the whole setting.                                                                     |
@@ -154,7 +159,7 @@ entry and feed link to a file on disk by its exact shape, and prints a line per
 check:
 
 ```
-✓ links: 549 internal links and 37 fragments resolve
+✓ links: 531 internal links and 37 fragments resolve, 47 subresources carry the base /astro-studia/
 ✓ urls: 54 canonical, og:url, Scholar and JSON-LD URLs each name their own file
 ✓ sitemap: robots.txt → sitemap-index.xml → 1 file(s), 24 URLs, every one names a file on disk
 ```

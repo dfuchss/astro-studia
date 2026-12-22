@@ -12,6 +12,11 @@ export const SITE = {
   /** No trailing slash. With a `base` configured, include that path. */
   url: 'https://dfuchss.github.io/astro-studia',
 
+  /** The look, rendered as `<html data-style>`. `calm` is one accent on
+      neutral tiles; `colorful` gives every section its own accent. The values are
+      src/styles/tokens.css and src/styles/calm.css. docs/Theming.md. */
+  style: 'calm' as 'colorful' | 'calm',
+
   /** A mark beside the wordmark, or `null`. Dimensions and alt are derived;
       `replacesWordmark` for a logo with the name already in it. The wordmark
       itself is `brand` in src/content/pages/site/site.md. */
@@ -38,6 +43,10 @@ export const SITE = {
       in the footer. */
   demoNotice: true as boolean,
 } as const;
+
+/** Every style SITE.style can name; `colorful` is the :root palette of
+    tokens.css and stays first, each other one is a `[data-style='…']` block. */
+export const STYLES: readonly (typeof SITE.style)[] = ['colorful', 'calm'];
 
 /**
  * Who the site is about, and the one source of their name: the hero, the CV

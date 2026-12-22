@@ -1,11 +1,41 @@
 # Theming
 
-Everything visual lives in two files: `src/styles/tokens.css` (the values) and
-`src/styles/base.css` (the element styles and a handful of primitives).
-Everything else is a scoped `<style>` block in the component that needs it.
-There is no utility framework and no class soup in the markup.
+The shared styles are three files: `src/styles/tokens.css` (the values),
+`src/styles/base.css` (the element styles and a handful of primitives) and
+`src/styles/calm.css` (what the `calm` style changes). Everything else is a
+scoped `<style>` block in the component that needs it. There is no utility
+framework and no class soup in the markup.
 
-## Changing the palette
+## Choosing a style
+
+```ts
+// src/consts.ts
+export const SITE = {
+  style: 'calm' as 'colorful' | 'calm', // change the first value
+```
+
+The value is rendered as `<html data-style="…">`. There is one markup and both
+styles ship in the CSS; only the values differ, plus a few
+`:global([data-style='calm'])` rules in components where the layout does.
+
+|         | `colorful`                           | `calm` (default)                       |
+| ------- | ------------------------------------ | -------------------------------------- |
+| Accent  | one hue per area of the site         | one blue, on every page                |
+| Ground  | a tinted wash behind the page        | flat neutral surfaces                  |
+| Type    | Space Grotesk, JetBrains Mono labels | the system font; mono is left for code |
+| Tiles   | a hairline on top                    | a bordered, filled box                 |
+| Kickers | `$ whoami`, `## publications`        | small uppercase words, no sigil        |
+| Shapes  | round chips, haloed portraits        | 4px chips, no halo                     |
+| Venues  | badge filled with the venue's colour | neutral badge with a stripe of it      |
+| Width   | `--max` 1180px, `--measure` 46rem    | `--max` 68rem, `--measure` 42rem       |
+
+The menu button on narrow screens, the image viewer and the CV's disclosures
+behave the same in both. On the demo, the strip above the entry page switches
+the style in your browser only, and `?style=colorful` on any URL does the same —
+see [the live demo](https://dfuchss.github.io/astro-studia/?style=colorful). Both
+belong to the `demo` feature; without it a site has just `SITE.style`.
+
+## Changing the `colorful` palette
 
 One base hex per accent family:
 
@@ -21,8 +51,8 @@ Those are the accents, not every colour there is. `tokens.css` also names the
 surfaces (`--bg*`), the text greys (`--text*`) and `--warn` as bare hex, and
 `src/data/venues.yml` and `src/data/language_colors.yml` carry colours of their
 own — a venue's brand colour, GitHub's language dots. The contrast check reads
-every bare-hex token except the surfaces, which is the count its `✓` line
-prints. Every family stays defined whatever `src/features.ts` says, even one
+every bare-hex token except the surfaces (`--bg*`, `--plate`), which is the
+count its `✓` line prints. Every family stays defined whatever `src/features.ts` says, even one
 read by exactly one `[data-section]` block whose feature is off — `--green` for
 publications, `--rose` for the blog — because an accent nothing renders costs a
 few bytes, and switching the feature back on then needs no edit here. The other
@@ -50,11 +80,52 @@ with `--green-line: rgb(74 222 128 / 38%)` sitting next to `#4ade80`.
 check derives its own list, so a sixth family is covered without your adding it
 anywhere — see [Verification](Verification.md).
 
+## Changing the `calm` palette
+
+Everything is in the `[data-style='calm']` block at the top of `calm.css`, laid
+over the values in `tokens.css`:
+
+```css
+--accent: #8fb3e0;
+--accent-strong: #b9d0ee;
+--accent-line: rgb(143 179 224 / 40%);
+--accent-dim: rgb(143 179 224 / 9%);
+```
+
+`-line` and `-dim` are the accent written out with an alpha, so change all four
+together. The same block sets the surfaces (`--bg*`, `--border*`), the text
+greys (`--text*`), `--warn`, and the geometry and type that make the style.
+The rule below it points every section's `--sec*` aliases at the accent, which
+is why the five families never show in `calm`.
+
+The audit checks each style against its own `--bg`, so the same floors apply:
+3:1, and 4.5:1 for `--text*`.
+
+## Adding a third style
+
+1. In `src/consts.ts`, add the name to the type of `SITE.style` and to `STYLES`.
+   Keep `'colorful'` first: the audit reads the first entry as the plain `:root`
+   palette of `tokens.css`.
+2. Add a `[data-style='name']` block, in a new file imported in
+   `src/layouts/Base.astro` after `base.css`. Set the tokens that differ,
+   including at least one colour as a bare hex — the audit fails a style whose
+   block has none.
+3. For an accent of its own, also re-point the sections, as `calm.css` does:
+   `[data-style='name'], [data-style='name'] [data-section] { --sec: …; }` with
+   all five `--sec*` aliases. Without this the section families still apply.
+4. Label its demo button in `styleLabels` in `src/components/DemoSwitch.astro`.
+   `astro check` fails until you do.
+
+The `calm` rules inside components do not apply to a new style; add your own
+where a value is not enough.
+
 ## Sections
 
 A page sets `data-section` on `<body>`; the `[data-section]` blocks at the
 bottom of `tokens.css` re-point the neutral `--sec-*` aliases at one family. A
-single set of components therefore recolours itself per area of the site.
+single set of components therefore recolours itself per area of the site. That
+is the `colorful` style; `calm` keeps the attribute and resolves every area to
+its one accent.
 
 Nav links carry `data-section` too, which is how each one previews the colour
 of the page it leads to — with no per-section CSS at all, because the
@@ -86,9 +157,9 @@ Two different questions, two tokens:
 - **`--max`** is the width of the page — `.wrap` is `max-width: var(--max)`
   plus the gutter, and every page and section is inside a `.wrap`.
 - **`--measure`** is the reading column: how wide a column of prose may get
-  before the eye loses the start of the next line. It is in `ch`, not `rem`,
-  because the answer is a number of characters — so it follows the font you
-  choose instead of needing re-tuning when you change one.
+  before the eye loses the start of the next line. It is in `rem`, not `ch`:
+  `ch` follows each element's own font, so a code block and a paragraph would
+  not share a right edge. Re-tune it if you change the body font.
 
 Article pages size their header, figure, prose, link list and cite block to
 `--measure`, so their left and right edges line up all the way down.
@@ -97,6 +168,8 @@ Article pages size their header, figure, prose, link list and cite block to
 
 Self-hosted through `@fontsource` and imported in `src/layouts/Base.astro`.
 Swapping a face is that import plus the `--font-*` lines in `tokens.css`.
+`--font-label` sets dates, counts, the nav and "more" links apart from code;
+`calm` points it, `--font-body` and `--font-head` at the system font.
 
 Import only the weights you use. Importing a `@fontsource` package bare pulls
 every weight of every subset, most of which the browser never requests.
@@ -104,30 +177,33 @@ every weight of every subset, most of which the browser never requests.
 ## Dark only
 
 `color-scheme: dark` on bare `:root`, and no `[data-theme]` anywhere, so every
-colour has exactly one definition and there is no second palette to keep in
-step. `audit-site.mjs` fails the build if a `[data-theme]` block reappears.
+colour has one definition per style and nothing follows the reader's light or
+dark preference. A style is not a theme switch: both are dark, and the
+attribute is `data-style`. `audit-site.mjs` fails the build if a `[data-theme]`
+block reappears.
 
 If you want a light theme this is the check to delete first — but note that
 every `color-mix()` role above assumes a dark ground, and the contrast check
-compares against `--bg` alone.
+compares against each style's `--bg` alone.
 
 ## The primitives
 
 Documented so you use them rather than reinventing them. All in `base.css`.
 
-| Class        | Is                                                                     |
-| ------------ | ---------------------------------------------------------------------- |
-| `.wrap`      | the page container: `--max` wide, centred, with the gutter             |
-| `.section`   | the vertical rhythm. `.section + .section` drops the top padding       |
-| `.card`      | a filled surface — used sparingly; this site is built from hairlines   |
-| `.chip`      | a pill: a link, a tag, a small control                                 |
-| `.kicker`    | the mono eyebrow above a heading. `data-sigil` picks `$`, `##` or none |
-| `.mono`      | switch to the mono face at the small size                              |
-| `.jump`      | a wrapping row of `.chip`s linking to ids further down the page        |
-| `.scroll-x`  | wide content scrolls in its own box, never the page body               |
-| `.sr-only`   | visually hidden, still read aloud                                      |
-| `.skip-link` | the keyboard skip target, revealed on focus                            |
-| `.reveal`    | fades in on scroll. A no-op without JS, and under reduced motion       |
+| Class        | Is                                                                |
+| ------------ | ----------------------------------------------------------------- |
+| `.wrap`      | the page container: `--max` wide, centred, with the gutter        |
+| `.section`   | the vertical rhythm. `.section + .section` drops the top padding  |
+| `.card`      | a filled surface — used sparingly                                 |
+| `.chip`      | a link, a tag, a small control                                    |
+| `.kicker`    | the eyebrow above a heading. `data-sigil` picks `$`, `##` or none |
+| `.label`     | an interface label: a date, a count, a "more" link                |
+| `.mono`      | code, keys and ids: the mono face at the small size               |
+| `.jump`      | a wrapping row of `.chip`s linking to ids further down the page   |
+| `.scroll-x`  | wide content scrolls in its own box, never the page body          |
+| `.sr-only`   | visually hidden, still read aloud                                 |
+| `.skip-link` | the keyboard skip target, revealed on focus                       |
+| `.reveal`    | fades in on scroll. A no-op without JS, and under reduced motion  |
 
 ## The logo in the header
 

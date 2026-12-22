@@ -13,6 +13,12 @@
 <style is:global>
   .prose {
     max-width: var(--measure);
+    /* Long URLs and identifiers have no spaces to break at. */
+    overflow-wrap: break-word;
+  }
+  [data-style='calm'] .prose {
+    font-size: var(--fs-lead);
+    line-height: 1.7;
   }
   .prose > :first-child {
     margin-top: 0;
@@ -34,6 +40,17 @@
     font-size: 1rem;
     color: var(--text-muted);
   }
+  /* One ink for every heading: there is no second colour to rank them with. */
+  [data-style='calm'] .prose h2 {
+    margin-top: 2.5rem;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  [data-style='calm'] .prose h3 {
+    margin-top: 2rem;
+    font-size: 1.125rem;
+    color: inherit;
+  }
 
   .prose ul,
   .prose ol {
@@ -47,12 +64,15 @@
   .prose li::marker {
     color: var(--sec);
   }
+  [data-style='calm'] .prose li::marker {
+    color: var(--text-faint);
+  }
 
   /* A ruled quote, not a filled callout: a tinted panel reads as an admonition. */
   .prose blockquote {
     margin: 1.5rem 0;
     padding: 0.25rem 0 0.25rem 1.1rem;
-    border-left: 2px solid var(--sec-line);
+    border-left: 2px solid var(--hover-line, var(--sec-line));
     color: var(--text-muted);
   }
   .prose blockquote > :last-child {
@@ -74,10 +94,13 @@
       0 18px 40px -24px var(--sec-glow),
       0 2px 10px rgb(0 0 0 / 35%);
   }
+  [data-style='calm'] .prose :is(p, figure) > img {
+    box-shadow: none;
+  }
   /* Dark-on-transparent line art is invisible here, so SVGs are plated by
      default; `class="no-plate"` opts out. docs/Content.md. */
   .prose :is(p, figure) > img[src$='.svg']:not(.no-plate) {
-    background: #fff;
+    background: var(--plate);
     padding: 1rem;
   }
   .prose figure {
@@ -117,7 +140,7 @@
   /* On the border, not the image: a hover that dims or scales a screenshot
      makes the thing you are trying to look at harder to see. */
   .prose .compare a:hover img {
-    border-color: var(--sec-line);
+    border-color: var(--hover-line, var(--sec-line));
   }
   .prose .compare figcaption {
     line-height: 1.5;

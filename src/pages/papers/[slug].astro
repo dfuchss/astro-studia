@@ -3,6 +3,7 @@ import { getCollection, getEntry, render } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import Prose from '../../components/Prose.astro';
+import Lightbox from '../../components/Lightbox.astro';
 import Figure from '../../components/Figure.astro';
 import VenueBadge from '../../components/pub/VenueBadge.astro';
 import ScholarMeta from '../../components/pub/ScholarMeta.astro';
@@ -74,8 +75,8 @@ const projects = FEATURES.projects
 const words = await getPage('site/publication');
 const label = (key: string) => linkLabel(key, words.data.linkLabels ?? {});
 
-// Lowercase because the column heads are set in mono and read as keys, not as
-// sentences — the same voice as every other `.mono` label in the theme.
+// Lowercase because the column heads are labels and read as keys, not as
+// sentences — the same voice as every other `.label` in the theme.
 const linkRows = [
   { title: 'paper', map: paper.data.links.paper },
   { title: 'replication', map: paper.data.links.replication },
@@ -113,7 +114,7 @@ hasLinkSection ||= projects.length > 0;
     </Fragment>
   )}
 
-  <article class="wrap section">
+  <article class="wrap narrow section">
     <header class="head">
       {/* Breadcrumb and venue kicker in one line: the path's leaf is the
            venue's short name (see paperVenueShort()), and the slug, which the
@@ -161,7 +162,7 @@ hasLinkSection ||= projects.length > 0;
                 {...(scholarUrl ? { href: scholarUrl, rel: 'noopener' } : {})}
               >
                 <ScholarMark />
-                <span class="count mono" aria-hidden="true">
+                <span class="count label" aria-hidden="true">
                   {formatCount(cites)}
                 </span>
                 <span class="sr-only">
@@ -208,7 +209,7 @@ hasLinkSection ||= projects.length > 0;
            made the header read as a form with three fields. */}
       <p class="venue-line">
         <VenueBadge abbr={record?.abbr} />
-        {year !== undefined && <span class="mono year">{year}</span>}
+        {year !== undefined && <span class="label year">{year}</span>}
         {
           /* Plain text, not a pill. The sentence beside it already says
              "Published at X" or "To appear at X", and a pill repeating that is
@@ -279,10 +280,11 @@ hasLinkSection ||= projects.length > 0;
     <Prose>
       <Content />
     </Prose>
+    <Lightbox />
 
     {hasLinkSection && (
       <section class="links" aria-labelledby="links-h">
-        <h2 class="mono" id="links-h">
+        <h2 class="label" id="links-h">
           Links
         </h2>
         {/* One column per group, plain links rather than chips: a chip reads
@@ -293,7 +295,7 @@ hasLinkSection ||= projects.length > 0;
                 section look like two sections. */}
           {projects.length > 0 && (
             <div>
-              <h3 class="mono">projects</h3>
+              <h3 class="label">projects</h3>
               <ul>
                 {projects.map((project) => (
                   <li>
@@ -308,7 +310,7 @@ hasLinkSection ||= projects.length > 0;
           )}
           {linkRows.map((row) => (
             <div>
-              <h3 class="mono">{row.title}</h3>
+              <h3 class="label">{row.title}</h3>
               <ul>
                 {Object.entries(row.map!).map(([key, href]) => (
                   <li>
@@ -325,7 +327,7 @@ hasLinkSection ||= projects.length > 0;
     )}
 
     <section class="cite" aria-labelledby="cite-h">
-      <h2 class="mono" id="cite-h">
+      <h2 class="label" id="cite-h">
         Cite
       </h2>
       {/* BibTeX alone, deliberately: a full <PubEntry> here repeats the
@@ -358,6 +360,9 @@ hasLinkSection ||= projects.length > 0;
   .kicker a {
     color: inherit;
   }
+  :global([data-style='calm']) .kicker a:not(:hover) {
+    color: var(--text-faint);
+  }
   .kicker a:hover {
     color: var(--sec-strong);
   }
@@ -371,12 +376,21 @@ hasLinkSection ||= projects.length > 0;
   .head {
     margin-bottom: 1.75rem;
   }
+  :global([data-style='calm']) .head {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
 
   /* Its own clamp rather than the global --fs-h1: a paper title is a sentence,
      not a page name, and at display size it becomes a wall four lines deep. */
   h1 {
     font-size: clamp(1.6rem, 1.1rem + 2.2vw, 2.5rem);
     margin-bottom: 0.75rem;
+    overflow-wrap: break-word;
+  }
+  :global([data-style='calm']) h1 {
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
   }
 
   /* 1.8 because the ORCID badges sit above the baseline: at the default
@@ -431,14 +445,18 @@ hasLinkSection ||= projects.length > 0;
     padding: 0 0.3em;
     border: 1px solid var(--sec-line);
     border-radius: 3px;
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
+    font-family: var(--font-label);
+    font-size: var(--fs-xs);
     vertical-align: 0.15em;
     color: var(--sec);
     text-decoration: none;
   }
   .orcid:hover {
     background: var(--sec-dim);
+  }
+  :global([data-style='calm']) .orcid:not(:hover) {
+    border-color: var(--border-strong);
+    color: var(--text-faint);
   }
 
   /* Beside the title, scaled to the heading; the group does not break. */
@@ -488,6 +506,12 @@ hasLinkSection ||= projects.length > 0;
     color: var(--text-faint);
     text-transform: lowercase;
   }
+  :global([data-style='calm']) .link-grid h3 {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
   .link-grid ul {
     list-style: none;
     margin: 0;
@@ -519,6 +543,15 @@ hasLinkSection ||= projects.length > 0;
     font-weight: 500;
     color: var(--text-faint);
     margin-bottom: 0.5rem;
+  }
+  :global([data-style='calm']) :is(.links, .cite) h2 {
+    font-size: var(--fs-h2);
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+  }
+  :global([data-style='calm']) :is(.links, .cite) {
+    margin-top: 3rem;
   }
   .bare {
     list-style: none;

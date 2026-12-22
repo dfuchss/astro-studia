@@ -114,7 +114,7 @@ const stats = rows.filter((stat) => stat.value > 0);
         <li>
           <a href={stat.href}>
             <span class="stat-value">{formatCount(stat.value)}</span>
-            <span class="stat-label mono">
+            <span class="stat-label label">
               {stat.scholar && <ScholarMark />}
               {stat.label}
               {stat.scholar && <span class="sr-only"> (Google Scholar)</span>}
@@ -164,8 +164,8 @@ const stats = rows.filter((stat) => stat.value > 0);
     color: var(--sec-strong);
   }
 
-  /* Same hairline idiom as PersonHero.astro's stats row — a rule over each
-     figure rather than a boxed tile, centred here to match the hero above it. */
+  /* The same tiles as PersonHero.astro's stats row, centred here to match the
+     hero above them. */
   .stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
@@ -176,16 +176,25 @@ const stats = rows.filter((stat) => stat.value > 0);
     max-width: 40rem;
     width: 100%;
   }
+  /* A boxed tile needs room for its insets. */
+  :global([data-style='calm']) .stats {
+    max-width: 52rem;
+  }
   .stats a {
     display: grid;
+    align-content: start;
     gap: 0.1rem;
-    padding: 0.85rem 0 0;
-    border-top: 1px solid var(--border);
+    height: 100%;
+    padding: 0.85rem var(--tile-x) var(--tile-y);
+    border: solid var(--border);
+    border-width: var(--tile-edge);
+    border-radius: var(--tile-radius);
+    background: var(--tile-bg);
     text-decoration: none;
     transition: border-color var(--dur) var(--ease);
   }
   .stats a:hover {
-    border-top-color: var(--sec-line);
+    border-color: var(--hover-line, var(--sec-line));
   }
   .stats a:hover .stat-label {
     color: var(--sec);
@@ -193,13 +202,13 @@ const stats = rows.filter((stat) => stat.value > 0);
   .stat-value {
     font-family: var(--font-head);
     font-size: 1.75rem;
-    font-weight: 700;
+    font-weight: var(--stat-weight);
     line-height: 1.15;
-    color: var(--sec);
+    color: var(--stat-ink, var(--sec));
   }
   .stat-label {
     color: var(--text-faint);
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
   }
   .stat-label :global(svg) {
     margin-right: 0.3em;

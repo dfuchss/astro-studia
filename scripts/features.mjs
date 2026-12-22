@@ -146,7 +146,13 @@ export const FEATURES = [
     blurb: 'A curriculum vitae rendered from YAML, with a dated timeline rail.',
     presets: ['profile'],
     requires: [],
-    paths: ['src/pages/cv', 'src/lib/cv.ts', 'src/data/cv.yml', 'src/content/pages/cv.md'],
+    paths: [
+      'src/pages/cv',
+      'src/components/Disclosure.astro',
+      'src/lib/cv.ts',
+      'src/data/cv.yml',
+      'src/content/pages/cv.md',
+    ],
     manual: [],
   },
 
@@ -248,16 +254,16 @@ export const FEATURES = [
   {
     id: 'demo',
     label: 'Demo switcher',
-    blurb: 'The two-button switcher and the second entry page that show both styles.',
+    blurb: 'The switcher for entry page and style, and the second entry page.',
     /*
      * In NO preset, on purpose — the only feature like that. The switcher and
-     * its second URL exist so someone evaluating the template can see both
-     * entry-page shapes. With it off, HOME_SHAPE alone decides which one `/`
-     * renders.
+     * its second URL exist so someone evaluating the template can compare both
+     * entry-page shapes and both styles. With it off, HOME_SHAPE decides which
+     * page `/` renders and SITE.style how it looks.
      */
     presets: [],
     requires: [],
-    paths: ['src/pages/demo', 'src/components/DemoSwitch.astro'],
+    paths: ['src/pages/demo', 'src/components/DemoSwitch.astro', 'src/components/DemoStyle.astro'],
     manual: [],
   },
 

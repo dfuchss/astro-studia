@@ -36,11 +36,11 @@ const { label } = page;
         <p class="lede">{need(page.data.lede, 'pgp-key.lede')}</p>
         <dl class="fields">
           <div>
-            <dt class="mono">{label('fingerprint')}</dt>
+            <dt class="label">{label('fingerprint')}</dt>
             <dd class="mono fp">{pretty}</dd>
           </div>
           <div>
-            <dt class="mono">{label('keyId')}</dt>
+            <dt class="label">{label('keyId')}</dt>
             <dd class="mono">{id}</dd>
           </div>
         </dl>
@@ -88,6 +88,12 @@ const { label } = page;
   .page {
     max-width: var(--measure);
   }
+  :global([data-style='calm']) .page {
+    max-width: var(--max);
+  }
+  :global([data-style='calm']) .page > :is(.lede, .fields, .hint, .notice) {
+    max-width: var(--measure);
+  }
   .lede {
     color: var(--text-muted);
   }
@@ -100,6 +106,12 @@ const { label } = page;
     color: var(--text-faint);
     font-size: var(--fs-mono);
     margin-bottom: 0.25rem;
+  }
+  :global([data-style='calm']) dt {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
   dd {
     margin: 0;
@@ -120,7 +132,7 @@ const { label } = page;
     margin: 1.5rem 0;
   }
   .keybox pre {
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
     line-height: 1.5;
     color: var(--text-muted);
     margin: 0;

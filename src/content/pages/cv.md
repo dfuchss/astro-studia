@@ -11,6 +11,8 @@ labels:
   since: 'since {date}'
   # the disclosure over a section's `minor` entries
   more: '{count} more'
+  # that disclosure, and the one over past semesters, while open
+  showLess: 'Show less'
 plurals:
   # the disclosure over past semesters in a `courses` section
   earlierCourses: { one: '{count} earlier course', other: '{count} earlier courses' }

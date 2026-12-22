@@ -26,7 +26,7 @@ const page = await getPage('imprint');
     <dl class="fields">
       {(page.data.fields ?? []).map((field) => (
         <div>
-          <dt class="mono">{field.label}</dt>
+          <dt class="label">{field.label}</dt>
           <dd>
             {field.lines.map((line, index) => (
               <>
@@ -38,7 +38,7 @@ const page = await getPage('imprint');
         </div>
       ))}
       <div>
-        <dt class="mono">{page.label('contact')}</dt>
+        <dt class="label">{page.label('contact')}</dt>
         <dd>
           <Email address={SITE.email} />
         </dd>
@@ -49,6 +49,12 @@ const page = await getPage('imprint');
 
 <style>
   .page {
+    max-width: var(--measure);
+  }
+  :global([data-style='calm']) .page {
+    max-width: var(--max);
+  }
+  :global([data-style='calm']) .page > :is(.notice, .fields) {
     max-width: var(--measure);
   }
   .notice {
@@ -75,6 +81,12 @@ const page = await getPage('imprint');
     color: var(--text-faint);
     font-size: var(--fs-mono);
     margin-bottom: 0.25rem;
+  }
+  :global([data-style='calm']) dt {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
   dd {
     margin: 0;

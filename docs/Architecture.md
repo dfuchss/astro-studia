@@ -273,8 +273,15 @@ grep.
 
 There is no utility framework and no class soup. `src/styles/tokens.css` holds the
 values, `src/styles/base.css` the element styles and a dozen documented primitives
-(`.wrap`, `.section`, `.card`, `.chip`, `.kicker`, …), and everything else is a
-scoped `<style>` block in the component that needs it. See [Theming](Theming.md).
+(`.wrap`, `.section`, `.card`, `.chip`, `.kicker`, …), `src/styles/calm.css` the
+second style, and everything else is a scoped `<style>` block in the component
+that needs it. See [Theming](Theming.md).
+
+The behaviour is a few small scripts in the components that need them, and each
+page reads without them: `Nav.astro`'s menu button on narrow screens (without JS
+the links wrap), `Lightbox.astro`'s image viewer on blog, project and paper
+pages, and, with the `demo` feature only, `DemoStyle.astro`, which applies the
+visitor's style choice before first paint.
 
 `PersonHero.astro` and `ProjectHero.astro` are the two entry-page shapes. Both are
 always in `src/pages/index.astro`: `HOME_SHAPE` in `src/features.ts` picks which

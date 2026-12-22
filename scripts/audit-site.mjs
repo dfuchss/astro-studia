@@ -66,6 +66,12 @@ const ALLOWED = new Set(
   ].map((m) => m[1]),
 );
 
+/* The styles SITE.style can name. The first is the :root palette of tokens.css;
+   each of the others has a [data-style='…'] block laid over it. */
+const STYLES = [
+  ...(consts.match(/\bSTYLES\b[^=]*=\s*\[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g),
+].map((m) => m[1]);
+
 /**
  * The feature flags, read the same way, for the one question `dist/` cannot
  * answer on its own: whether something absent was supposed to be there.
@@ -218,19 +224,40 @@ const ownPath = (url) => {
   }
 }
 
-// ---- 3. contrast ------------------------------------------------------------
+// ---- 3. contrast, per style --------------------------------------------------
 {
-  // Derived, not listed: every bare 6-digit hex token is checked, and the
-  // color-mix() role tokens drop out on their own. A sixth family is covered
-  // without anyone adding it here.
-  const tokens = {};
+  // Declarations are kept per selector: both styles name the same tokens, so
+  // one flat map would let one palette overwrite the other and go unchecked.
+  // The minifier may drop quotes and merge selector lists.
+  const blocks = new Map();
   for (const f of cssFiles) {
-    for (const m of readFileSync(f, 'utf8').matchAll(
-      /(--[a-z0-9-]+)\s*:\s*(#[0-9a-f]{6})\s*[;}]/gi,
-    )) {
-      tokens[m[1].toLowerCase()] = m[2];
+    const css = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      for (const selector of selectors.split(';').pop().split(',')) {
+        const style =
+          selector.trim() === ':root'
+            ? ':root'
+            : selector.trim().match(/^(?:html|:root)?\[data-style=['"]?([a-z0-9-]+)['"]?\]$/i)?.[1];
+        if (!style) continue;
+        const declared = blocks.get(style) ?? {};
+        for (const m of body.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+)/gi)) {
+          declared[m[1].toLowerCase()] = m[2].trim();
+        }
+        blocks.set(style, declared);
+      }
     }
   }
+
+  // Surfaces are what things sit ON, and borders are not text.
+  const skip = /^--(bg|border|sec|plate)/;
+  /** A bare hex colour as six digits (the minifier writes #fff), else undefined. */
+  const hex6 = (value) => {
+    const digits = value?.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)?.[1];
+    if (!digits) return undefined;
+    return `#${digits.length === 3 ? [...digits].map((d) => d + d).join('') : digits}`;
+  };
+  const colourTokens = (declared) =>
+    Object.keys(declared).filter((t) => !skip.test(t) && hex6(declared[t]));
 
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
   const lum = (hex) => {
@@ -244,32 +271,57 @@ const ownPath = (url) => {
     return (l1 + 0.05) / (l2 + 0.05);
   };
 
-  const bg = tokens['--bg'];
-  if (!bg) {
-    fail('contrast: --bg is not defined');
-  } else {
-    // Surfaces are what things sit ON, and borders are not text.
-    const skip = /^--(bg|border|sec)/;
-    const checks = Object.keys(tokens)
-      .filter((t) => t !== '--bg' && !skip.test(t))
-      // 4.5:1 is the WCAG AA threshold for body text; 3:1 for large text and
-      // for non-text elements such as an icon or a rule that carries meaning.
-      .map((t) => [t, t.startsWith('--text') ? 4.5 : 3]);
+  if (STYLES.length < 2) {
+    fail(`contrast: only ${STYLES.length} styles read from src/consts.ts — is this check stale?`);
+  }
 
+  for (const [index, style] of STYLES.entries()) {
+    const own = index === 0 ? {} : blocks.get(style);
+    if (index > 0 && (!own || colourTokens(own).length === 0)) {
+      fail(`contrast (${style}): no [data-style='${style}'] block with colour tokens in the CSS`);
+      continue;
+    }
+    const tokens = { ...blocks.get(':root'), ...own };
+    const bg = hex6(tokens['--bg']);
+    if (!bg) {
+      fail(`contrast (${style}): --bg is not defined as a hex colour`);
+      continue;
+    }
+    // 4.5:1 is the WCAG AA threshold for body text; 3:1 for large text and
+    // for non-text elements such as an icon or a rule that carries meaning.
+    const checks = colourTokens(tokens).map((t) => [t, t.startsWith('--text') ? 4.5 : 3]);
     if (checks.length < 3) {
-      fail(`contrast: only ${checks.length} colour tokens parsed — is this check stale?`);
-    } else {
-      let bad = 0;
-      for (const [token, min] of checks) {
-        const r = ratio(tokens[token], bg);
-        if (r < min) {
-          fail(`contrast: ${token} is ${r.toFixed(2)}:1 on --bg, needs ${min}:1`);
-          bad += 1;
-        }
+      fail(
+        `contrast (${style}): only ${checks.length} colour tokens parsed — is this check stale?`,
+      );
+      continue;
+    }
+    let bad = 0;
+    for (const [token, min] of checks) {
+      const r = ratio(hex6(tokens[token]), bg);
+      if (r < min) {
+        fail(`contrast (${style}): ${token} is ${r.toFixed(2)}:1 on --bg, needs ${min}:1`);
+        bad += 1;
       }
-      if (!bad) ok(`a11y: ${checks.length} colour tokens all clear WCAG on --bg`);
+    }
+    if (!bad) ok(`a11y (${style}): ${checks.length} colour tokens all clear WCAG on --bg`);
+  }
+}
+
+// ---- 3b. every page is in a style the site knows -----------------------------
+{
+  // An unknown or missing value matches no [data-style] block and silently
+  // renders in the :root palette.
+  let bad = 0;
+  for (const p of real) {
+    const style = p.html.match(/<html\b[^>]*?\sdata-style=["']?([a-z0-9-]+)/i)?.[1];
+    if (!STYLES.includes(style)) {
+      fail(`${p.url}: data-style ${style ?? 'is missing'} — not one of STYLES in src/consts.ts`);
+      bad += 1;
     }
   }
+  if (real.length === 0) fail('style: no pages to check — is this check stale?');
+  else if (!bad) ok(`html: all ${real.length} pages carry a known data-style`);
 }
 
 // ---- 4. internal links and fragments resolve --------------------------------

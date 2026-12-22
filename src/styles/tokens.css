@@ -1,5 +1,6 @@
 /*
- * Design tokens. Dark only: the audit fails the build if a [data-theme] block
+ * Design tokens: the base every style starts from, and as they stand the
+ * `colorful` style; calm.css overrides them for `calm`. Dark only: the audit fails the build if a [data-theme] block
  * appears. One base hex per accent family; `data-section` on <body> re-points
  * the `--sec-*` aliases at one of them. docs/Theming.md.
  */
@@ -66,6 +67,9 @@
   /* Error and draft states. Not a section family — nothing re-points to it. */
   --warn: #e8823f;
 
+  /* Backing for diagrams drawn for a light page. */
+  --plate: #fff;
+
   /* ── NEUTRAL SECTION ALIASES ───────────────────────────────────────────
      What components actually reference; the [data-section] blocks below
      re-point them. This is the fallback outside any section. */
@@ -92,6 +96,33 @@
   --radius-s: 8px;
   --radius-m: 14px;
   --radius-l: 22px;
+  --radius-pill: 999px;
+
+  /* The shortest side of a control on a touch screen. */
+  --tap: 2.75rem;
+
+  /* The hero on the entry page and the CV: its text column and portrait. */
+  --hero-col: 64ch;
+  --portrait: 11rem;
+  --portrait-narrow: 7rem;
+
+  /* A tile: a stat, a project, a repository. Flat here — a hairline on top and
+     no box — so the edge is a border-width and the insets are zero. */
+  --tile-bg: transparent;
+  --tile-bg-hover: transparent;
+  --tile-edge: 1px 0 0;
+  --tile-radius: 0;
+  --tile-x: 0;
+  --tile-y: 0;
+
+  /* A label-and-text row on a hairline: post lists, contact rows. */
+  --row-gap: 1.25rem;
+  --row-x: 0.5rem;
+  --row-y: 0.6rem;
+
+  /* `calm` also sets --hover-line, --row-hover, --stat-ink and --chip-count. They
+     are read as var(--x, var(--sec…)) and not defined here, because a default
+     on :root could not follow the section. */
 
   /* ── TYPE ───────────────────────────────────────────────────────────────
      Self-hosted through @fontsource, imported in layouts/Base.astro. */
@@ -106,6 +137,14 @@
   --fs-body: 1rem;
   --fs-small: 0.875rem;
   --fs-mono: 0.8125rem;
+  --fs-xs: 0.6875rem;
+  --fs-lead: 1.0625rem;
+
+  /* Interface labels — dates, counts, nav, "more" links — apart from code, so
+     a style can set them in the body face. `.label` in base.css. */
+  --font-label: var(--font-mono);
+  --fs-label: var(--fs-mono);
+  --stat-weight: 700;
 
   /* ── MOTION ─────────────────────────────────────────────────────────────
      One easing, one duration; base.css turns both off under prefers-reduced-motion. */

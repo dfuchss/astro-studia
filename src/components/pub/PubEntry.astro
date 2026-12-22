@@ -125,7 +125,7 @@ const bibId = `bib-${pub.id}`;
             {...(scholarUrl ? { href: scholarUrl, rel: 'noopener' } : {})}
           >
             <ScholarMark />
-            <span class="count mono" aria-hidden="true">
+            <span class="count label" aria-hidden="true">
               {formatCount(cites)}
             </span>
             <span class="sr-only">
@@ -212,7 +212,7 @@ const bibId = `bib-${pub.id}`;
   }
 
   .title {
-    font-size: 1.0625rem;
+    font-size: var(--fs-lead);
     font-weight: 600;
     margin: 0 0 0.2rem;
     line-height: 1.35;
@@ -261,6 +261,13 @@ const bibId = `bib-${pub.id}`;
     text-decoration-color: var(--sec-strong);
     text-decoration-thickness: 2.5px;
   }
+  :global([data-style='calm']) .title-link {
+    text-decoration-color: var(--sec-line);
+    text-decoration-thickness: 1px;
+  }
+  :global([data-style='calm']) .title-link:hover {
+    text-decoration-color: currentColor;
+  }
 
   /* Beside the title, not inside its link, so the underline stops at the text.
      The group does not break, so the icons never split across lines. */
@@ -298,6 +305,10 @@ const bibId = `bib-${pub.id}`;
   }
   .bib-toggle[aria-expanded='true'] {
     filter: brightness(1.25);
+  }
+  :global([data-style='calm']) .title-icons .bib-toggle[aria-expanded='true'] {
+    filter: none;
+    color: var(--sec);
   }
   .link-icon {
     color: var(--text-muted);

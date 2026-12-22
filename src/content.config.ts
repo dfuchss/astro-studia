@@ -401,6 +401,8 @@ const pages = defineCollection({
       // site/site.md
       brand: z.string().optional(),
       brandPrompt: z.string().optional(),
+      // site/nav.md: the accessible name of the menu button
+      menuLabel: z.string().optional(),
       // site/nav.md, site/footer.md
       links: z.array(linkRow).optional(),
       // site/footer.md: the holder after "© <year>", the affiliation (text and

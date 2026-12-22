@@ -11,11 +11,14 @@ import '@fontsource/jetbrains-mono/500.css';
 
 import '../styles/tokens.css';
 import '../styles/base.css';
+import '../styles/calm.css';
 
 import BaseHead from '../components/BaseHead.astro';
+import DemoStyle from '../components/DemoStyle.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { SITE, type Section } from '../consts.ts';
+import { FEATURES } from '../features.ts';
 
 interface Props {
   title?: string;
@@ -30,9 +33,15 @@ const { title, description, section, noindex } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={SITE.lang}>
+<html lang={SITE.lang} data-style={SITE.style}>
   <head>
     <BaseHead title={title} description={description} noindex={noindex} />
+    {/* Before first paint, so the closed menu and the hidden reveals never
+        flash in their no-JS form. */}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    {FEATURES.demo && <DemoStyle />}
     {/* Page-specific <head> markup — a paper page's citation_* tags and JSON-LD
         go through here. */}
     <slot name="head" />
@@ -52,10 +61,6 @@ const { title, description, section, noindex } = Astro.props;
     </Footer>
 
     <script>
-      // Marks that JS is available, so `.reveal` may start hidden: without it,
-      // html:not(.js) .reveal in base.css leaves the reveal styles inert.
-      document.documentElement.classList.add('js');
-
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const targets = document.querySelectorAll('.reveal');
 

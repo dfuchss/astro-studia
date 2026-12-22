@@ -45,7 +45,7 @@ const profiles = [
 
   <div class="body">
     <h2>{author.data.name}</h2>
-    {person.role && <p class="role mono">{person.role}</p>}
+    {person.role && <p class="role label">{person.role}</p>}
 
     <div class="chips">
       {profiles.map((profile) => (
@@ -59,7 +59,7 @@ const profiles = [
 </li>
 
 <style>
-  /* Flat, like the rest of the site: a hairline rule, not a filled tile. */
+  /* Flat by default: a hairline rule, not a filled tile. */
   .person {
     list-style: none;
     display: flex;
@@ -78,6 +78,19 @@ const profiles = [
     border-top-color: var(--sec-line);
     background: var(--sec-dim);
   }
+  :global([data-style='calm']) .person {
+    padding: 1rem var(--tile-x) var(--tile-y);
+    border: 1px solid var(--border);
+    border-radius: var(--tile-radius);
+    background: var(--tile-bg);
+  }
+  :global([data-style='calm']) .person:hover {
+    border-color: var(--border-strong);
+  }
+  :global([data-style='calm']) .person:target {
+    border-color: var(--sec-line);
+    background: var(--sec-dim);
+  }
 
   .portrait {
     flex: none;
@@ -88,18 +101,28 @@ const profiles = [
     border: 1px solid var(--sec-line);
     box-shadow: 0 0 0 4px var(--sec-dim);
   }
+  :global([data-style='calm']) .portrait {
+    border-color: var(--border-strong);
+    box-shadow: none;
+  }
 
   .body {
     min-width: 0;
     padding-bottom: 1rem;
   }
+  :global([data-style='calm']) .body {
+    padding-bottom: 0;
+  }
   h2 {
-    font-size: 1.0625rem;
+    font-size: var(--fs-lead);
     margin: 0 0 0.15rem;
   }
   .role {
     margin: 0 0 0.6rem;
     color: var(--sec);
+  }
+  :global([data-style='calm']) .role {
+    color: var(--text-muted);
   }
   .chips {
     display: flex;

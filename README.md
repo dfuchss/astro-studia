@@ -12,18 +12,18 @@ a blog, a CV, people. Built with <a href="https://astro.build/">Astro</a>.
 </p>
 
 <p align="center">
-<img src=".github/media/home.webp" alt="The entry page: a name, a one-line role, a portrait and a row of publication and citation counts, in a dark palette with monospace section labels." width="840">
+<img src=".github/media/home.webp" alt="The entry page in the default calm style: a name, a one-line role, a portrait and publication and citation counts in bordered tiles, on a dark ground with one blue accent." width="840">
 </p>
 
 ---
 
 Eight content areas, three integrations — one of them Astro's sitemap, two of
 them this template's own — and **no UI framework, no CSS framework, no theme
-layer**, dark only. Every line of it is source you can read and change — there
+layer**, dark only, in two styles. Every line of it is source you can read and change — there
 is no package boundary between you and the markup.
 
 Extracted from two production sites, [fuchss.org](https://fuchss.org) and
-[ardoco.de](https://ardoco.de), which are hand-written in the same style.
+[ardoco.de](https://ardoco.de), which are hand-written in the same way.
 
 The demo is this repository, deployed from `main` by the workflow it ships with.
 Everything in it is placeholder content: the works are Cicero's, the website is
@@ -38,7 +38,7 @@ boxes.
 <table>
 <tr>
 <td width="50%"><a href="https://dfuchss.github.io/astro-studia/"><img src=".github/media/home.webp" alt="Personal academic page: name, one-line role, portrait, and a row of publication and citation counts." width="100%"></a></td>
-<td width="50%"><a href="https://dfuchss.github.io/astro-studia/demo/project/"><img src=".github/media/project.webp" alt="Academic project page: project title, action chips, sub-projects and a team roster." width="100%"></a></td>
+<td width="50%"><a href="https://dfuchss.github.io/astro-studia/demo/project/"><img src=".github/media/project.webp" alt="Academic project page: a centred logo, project title, tagline, action chips and a row of counts." width="100%"></a></td>
 </tr>
 <tr>
 <td align="center"><code>--preset profile</code> · one person</td>
@@ -48,9 +48,9 @@ boxes.
 
 <table>
 <tr>
-<td width="33%"><a href="https://dfuchss.github.io/astro-studia/publications/"><img src=".github/media/publications.webp" alt="Publications grouped by year, each entry with a coloured venue badge, authors, and DOI and BibTeX chips." width="100%"></a></td>
-<td width="33%"><a href="https://dfuchss.github.io/astro-studia/papers/de-officiis/"><img src=".github/media/paper.webp" alt="A paper page: breadcrumb, title, author byline with ORCID badges, venue line and abstract." width="100%"></a></td>
-<td width="33%"><a href="https://dfuchss.github.io/astro-studia/cv/"><img src=".github/media/cv.webp" alt="A CV page with a dated timeline rail down the left of each section." width="100%"></a></td>
+<td width="33%"><a href="https://dfuchss.github.io/astro-studia/publications/"><img src=".github/media/publications.webp" alt="Publications grouped by year under citation metrics and a filter box, each entry with a coloured venue badge, authors, and DOI and BibTeX icons." width="100%"></a></td>
+<td width="33%"><a href="https://dfuchss.github.io/astro-studia/papers/de-officiis/"><img src=".github/media/paper.webp" alt="A paper page: breadcrumb, title, authors, venue badge, abstract and the BibTeX block." width="100%"></a></td>
+<td width="33%"><a href="https://dfuchss.github.io/astro-studia/cv/"><img src=".github/media/cv.webp" alt="A CV page: summary, interests, contact rows and portrait above a dated timeline, the current position marked." width="100%"></a></td>
 </tr>
 <tr>
 <td align="center"><a href="https://dfuchss.github.io/astro-studia/publications/">Publications</a><br><sub>parsed from BibTeX</sub></td>
@@ -59,9 +59,27 @@ boxes.
 </tr>
 </table>
 
-It is dark only, on purpose: one palette to get right instead of two, and no
-flash of the wrong one on load. The accent palette in `src/styles/tokens.css` is
-one base hex per family, with each family's other four roles mixed from it — see
+## Two styles
+
+`SITE.style` in `src/consts.ts` picks one. `calm`, the default and the look of
+[fuchss.org](https://fuchss.org), is one blue accent, the system font and
+bordered tiles; `colorful` gives every area of the site its own accent. Both use the same markup.
+
+<table>
+<tr>
+<td width="50%"><a href="https://dfuchss.github.io/astro-studia/?style=calm"><img src=".github/media/home.webp" alt="The entry page in the calm style: the system font, a flat background, one blue accent and counts in bordered tiles." width="100%"></a></td>
+<td width="50%"><a href="https://dfuchss.github.io/astro-studia/?style=colorful"><img src=".github/media/home-colorful.webp" alt="The same entry page in the colorful style: monospace labels, a tinted background, a haloed portrait and counts under hairlines." width="100%"></a></td>
+</tr>
+<tr>
+<td align="center"><code>style: 'calm'</code> · <a href="https://dfuchss.github.io/astro-studia/?style=calm">try it</a></td>
+<td align="center"><code>style: 'colorful'</code> · <a href="https://dfuchss.github.io/astro-studia/?style=colorful">try it</a></td>
+</tr>
+</table>
+
+Both are dark only, on purpose: no light palette to keep in step, and no flash
+of the wrong one on load. The `colorful` accents in `src/styles/tokens.css` are
+one base hex per family, with each family's other four roles mixed from it; the
+`calm` values are in `src/styles/calm.css` — see
 [docs/Theming.md](docs/Theming.md).
 
 ## Getting started in five minutes
@@ -73,15 +91,15 @@ cd my-site && npm install && npm run dev
 
 Then, in order:
 
-| #   | Edit                    | For                                                                                        |
-| --- | ----------------------- | ------------------------------------------------------------------------------------------ |
-| 1   | `src/consts.ts`         | **`SITE.url` first** — see below. Then your name (`SELF`), email, and `demoNotice: false`. |
-| 2   | `src/styles/tokens.css` | One base hex per accent family. See [docs/Theming.md](docs/Theming.md).                    |
-| 3   | `src/data/`             | Your `papers.bib`, venues, CV and `contact.yml`. All of it is demo content.                |
-| 4   | `src/content/`          | Your posts, projects and paper pages.                                                      |
-| 5   | `src/assets/portrait.*` | Your photo. Any common extension; the filename is the whole setting.                       |
-| 6   | `src/content/pages/`    | Every word the site prints: title, brand, tagline, nav and footer rows, each page's text.  |
-| 7   | —                       | `npm run check && npm run build && npm run audit`                                          |
+| #   | Edit                    | For                                                                                           |
+| --- | ----------------------- | --------------------------------------------------------------------------------------------- |
+| 1   | `src/consts.ts`         | **`SITE.url` first** — see below. Then `style`, `SELF`, email, and `demoNotice: false`.       |
+| 2   | `src/styles/calm.css`   | The palette; for `colorful`, `src/styles/tokens.css`. See [docs/Theming.md](docs/Theming.md). |
+| 3   | `src/data/`             | Your `papers.bib`, venues, CV and `contact.yml`. All of it is demo content.                   |
+| 4   | `src/content/`          | Your posts, projects and paper pages.                                                         |
+| 5   | `src/assets/portrait.*` | Your photo. Any common extension; the filename is the whole setting.                          |
+| 6   | `src/content/pages/`    | Every word the site prints: title, brand, tagline, nav and footer rows, each page's text.     |
+| 7   | —                       | `npm run check && npm run build && npm run audit`                                             |
 
 `SITE.url` is first because both sides of the base come from it:
 `astro.config.ts` derives `base` from its path, and `npm run audit` derives the
@@ -111,7 +129,7 @@ repository's [wiki](https://github.com/dfuchss/astro-studia/wiki).
 | [Quickstart](docs/Quickstart.md)       | clone, pick features, first build, first deploy                              |
 | [Configuration](docs/Configuration.md) | every knob in `src/consts.ts`, and each file in `src/data/`                  |
 | [Content](docs/Content.md)             | the collections, their schemas, the page text, and what markdown can express |
-| [Theming](docs/Theming.md)             | the palette, the section accents, the widths, the primitives                 |
+| [Theming](docs/Theming.md)             | the two styles, their palettes, the section accents, widths and primitives   |
 | [Features](docs/Features.md)           | the flags, their dependencies, and what belongs to what                      |
 | [Deploying](docs/Deploying.md)         | Pages, base paths, the URL policy, the wiki                                  |
 | [Verification](docs/Verification.md)   | what each check asserts, and why it is written that way                      |
@@ -168,11 +186,13 @@ Run by the deploy workflow **before** it publishes, so a regression fails the
 build rather than reaching the site.
 
 ```
-✓ css: 62 custom properties, all defined or defaulted
+✓ css: 100 custom properties, all defined or defaulted
 ✓ css: dark-only, no theme toggle
 ✓ css: all 9 sections have an accent block
-✓ a11y: 9 colour tokens all clear WCAG on --bg
-✓ links: 549 internal links and 37 fragments resolve
+✓ a11y (colorful): 9 colour tokens all clear WCAG on --bg
+✓ a11y (calm): 11 colour tokens all clear WCAG on --bg
+✓ html: all 24 pages carry a known data-style
+✓ links: 531 internal links and 37 fragments resolve, 47 subresources carry the base /astro-studia/
 ✓ urls: 54 canonical, og:url, Scholar and JSON-LD URLs each name their own file
 ✓ manifest: 3 URLs across 1 .webmanifest name a file on disk, all carrying the base /astro-studia/
 ✓ html: 24 pages each have one h1, a title, a description and a canonical (or noindex)
@@ -215,7 +235,7 @@ little is too little.
 | `npm run format`         | `prettier --write`                                                                     |
 | `npm run audit`          | the one gate: every check over `dist/` — see below                                     |
 | `npm run icons`          | write the three `public/` icon PNGs from one image: `npm run icons -- logo.png`        |
-| `npm run screenshots`    | regenerate the `.github/media/` README screenshots (needs Chrome; `CHROME` picks one)  |
+| `npm run screenshots`    | regenerate the README screenshots (needs a Chromium browser; `CHROME` picks one)       |
 | `npm run data:github`    | refresh `src/data/github-metadata.json`                                                |
 | `npm run data:citations` | refresh `src/data/citations.yml` from Google Scholar (opt-in)                          |
 | `npm run bib:check`      | check `papers.bib` against Crossref                                                    |
