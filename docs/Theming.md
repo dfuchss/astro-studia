@@ -119,6 +119,14 @@ The audit checks each style against its own `--bg`, so the same floors apply:
 The `calm` rules inside components do not apply to a new style; add your own
 where a value is not enough.
 
+## Printing
+
+Every page prints dark on white in both styles. `src/styles/print.css` holds that
+palette, one darker value per accent, and hides the navigation, the footer and
+the buttons. All sizes are in `rem`, so its `font-size` scales the whole page. A
+new accent family needs a value there too: the audit only checks the screen
+palettes. The CV's own print rules are at the end of `src/pages/cv/index.astro`.
+
 ## Sections
 
 A page sets `data-section` on `<body>`; the `[data-section]` blocks at the

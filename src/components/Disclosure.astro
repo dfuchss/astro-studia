@@ -102,6 +102,9 @@ const { closed, open, indent = '0rem' } = Astro.props;
      closed: drop the button and force the content open, in both the browsers
      that have ::details-content and those that hide the children instead. */
   @media print {
+    .more {
+      margin-top: 0;
+    }
     summary {
       display: none;
     }

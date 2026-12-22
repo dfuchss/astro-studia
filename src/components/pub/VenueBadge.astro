@@ -73,4 +73,11 @@ const venue: DataEntryMap['venues'][string] | undefined = abbr ? await getEntry(
     background: var(--bg-2);
     color: var(--text);
   }
+
+  /* On paper the brand hue darkens instead of lightening. */
+  @media print {
+    :global([data-style='colorful']) .venue {
+      color: color-mix(in srgb, var(--brand, var(--sec)) 60%, black);
+    }
+  }
 </style>

@@ -1,0 +1,86 @@
+/*
+ * Paper: every page prints dark on white, whatever the browser does with
+ * backgrounds, and without the parts that only work on a screen. Both styles
+ * share this palette; each keeps its own accents.
+ */
+
+@media print {
+  @page {
+    margin: 14mm 16mm;
+  }
+
+  /* `html:root` outranks the screen palette without !important. */
+  html:root {
+    color-scheme: light;
+    /* Every size is in rem, so this scales the whole page to paper. */
+    font-size: 9.5pt;
+
+    --bg: #fff;
+    --bg-1: #fff;
+    --bg-2: #f5f6f8;
+    --bg-3: #eceef1;
+    --border: rgb(0 0 0 / 16%);
+    --border-strong: rgb(0 0 0 / 32%);
+    --text: #16181c;
+    --text-muted: #3d434c;
+    --text-faint: #59606b;
+    --accent: #2a5a94;
+    --accent-strong: #1c4170;
+    --accent-line: rgb(42 90 148 / 40%);
+    --accent-dim: rgb(42 90 148 / 8%);
+    --warn: #96560f;
+    --cyan: #0c6c87;
+    --cyan-strong: #084c5f;
+    --green: #17724a;
+    --green-strong: #0f5033;
+    --violet: #6541b5;
+    --violet-strong: #472d80;
+    --rose: #a8384f;
+    --rose-strong: #782738;
+    --amber: #85590c;
+    --amber-strong: #5e3f08;
+    --gutter: 0rem;
+    --fs-h1: 1.9rem;
+    --fs-h2: 1.35rem;
+  }
+
+  body::before,
+  .nav,
+  .foot,
+  .skip-link,
+  button,
+  input,
+  dialog {
+    display: none !important;
+  }
+
+  .section {
+    padding-block: 0 !important;
+  }
+  /* Scrolled into view on screen; on paper nothing scrolls. */
+  .reveal {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+  /* Highlighted code carries inline colours made for a dark block. */
+  pre,
+  pre * {
+    background: var(--bg-2) !important;
+    color: var(--text) !important;
+  }
+  pre {
+    white-space: pre-wrap;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  li,
+  figure,
+  pre,
+  blockquote {
+    break-inside: avoid;
+  }
+}
