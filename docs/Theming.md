@@ -96,7 +96,7 @@ over the values in `tokens.css`:
 together. The same block sets the surfaces (`--bg*`, `--border*`), the text
 greys (`--text*`), `--warn`, and the geometry and type that make the style.
 The rule below it points every section's `--sec*` aliases at the accent, which
-is why the five families never show in `calm`.
+is why the five families show in `calm` only as the colours of callouts.
 
 The audit checks each style against its own `--bg`, so the same floors apply:
 3:1, and 4.5:1 for `--text*`.

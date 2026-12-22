@@ -68,7 +68,7 @@
     color: var(--text-faint);
   }
 
-  /* A ruled quote, not a filled callout: a tinted panel reads as an admonition. */
+  /* A ruled quote, not a filled callout: a tinted panel is a callout, below. */
   .prose blockquote {
     margin: 1.5rem 0;
     padding: 0.25rem 0 0.25rem 1.1rem;
@@ -179,6 +179,39 @@
     display: inline-block;
     margin-left: 1.6em;
     font-size: var(--fs-small);
+  }
+
+  /* `> [!NOTE]`, built by src/lib/callouts.ts. The colour says how much it
+     matters, so it is the same in both styles, and the title says it in words. */
+  .prose .callout {
+    --callout: var(--cyan);
+    margin: 1.5rem 0;
+    padding: 0.85rem 1.1rem;
+    border: 1px solid color-mix(in srgb, var(--callout) 30%, transparent);
+    border-left: 3px solid var(--callout);
+    border-radius: var(--radius-s);
+    background: color-mix(in srgb, var(--callout) 7%, transparent);
+  }
+  .prose .callout-tip {
+    --callout: var(--green);
+  }
+  .prose .callout-important {
+    --callout: var(--violet);
+  }
+  .prose .callout-warning {
+    --callout: var(--amber);
+  }
+  .prose .callout-caution {
+    --callout: var(--rose);
+  }
+  .prose .callout-title {
+    margin-bottom: 0.25rem;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--callout);
+  }
+  .prose .callout > :last-child {
+    margin-bottom: 0;
   }
 
   /* The notes that `[^1]` references collect at the end. Their heading is

@@ -19,7 +19,15 @@ what happened. The letters look like a man writing into a void. He was not.
 
 > Nothing is so unbelievable that oratory cannot make it acceptable.
 
+> [!NOTE]
+> The letters to Brutus are the exception: there, a few of the **replies**
+> survive too.
+
 The same problem turns up wherever an archive is one-sided: mailing lists with
 missing threads, issue trackers where the decisions happened elsewhere. The
 record is not wrong. It is just not symmetric, and reading it as if it were is
 how you end up confident about something nobody said.
+
+> [!WARNING]
+> A complete archive of one side looks exactly like a complete archive. Check
+> whose copies you are reading.

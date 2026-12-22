@@ -2,9 +2,11 @@
 import { readdirSync, existsSync } from 'node:fs';
 import { posix } from 'node:path';
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
 
 import { SITE } from './src/consts.ts';
+import { callouts } from './src/lib/callouts.ts';
 import { URL_POLICY } from './src/lib/paths.ts';
 import basePaths from './src/integrations/base-paths.ts';
 import sitemapShape from './src/integrations/sitemap-shape.ts';
@@ -37,6 +39,8 @@ export default defineConfig({
   ],
 
   markdown: {
+    // Astro's own processor, named only to add the `> [!NOTE]` callouts.
+    processor: satteri({ mdastPlugins: [callouts] }),
     shikiConfig: { theme: 'github-dark-default', wrap: true },
   },
 

@@ -323,9 +323,21 @@ page.
 
 ### What else markdown can express
 
-Because remark passes HTML through untouched, prose can reach for a handful of
+Because HTML passes through untouched, prose can reach for a handful of
 affordances `.prose` styles. All of them are plain markup in the `.md` — there is
-no component to import and no plugin involved.
+no component to import.
+
+**Callouts**, in GitHub's syntax, for an aside that should not interrupt the
+text:
+
+```markdown
+> [!NOTE]
+> This is a note callout.
+```
+
+The kinds are `NOTE`, `TIP`, `IMPORTANT`, `WARNING` and `CAUTION`; a quote that
+starts with anything else stays a quote. The titles, and so their language, are
+the table in `src/lib/callouts.ts`, the colours are in `Prose.astro`.
 
 **Footnotes.** `[^name]` in the text and `[^name]: The note.` anywhere below it.
 The notes are numbered and collected at the end of the page, under a line, each
@@ -395,7 +407,7 @@ sees your readers' IP addresses, so it should take a deliberate edit.
 
 Markdown's `![](…)` cannot carry `width` and `height`, which the audit
 requires, and cannot opt out of the white plate `.prose` puts behind an SVG.
-Write the tag directly — remark passes HTML through untouched:
+Write the tag directly — HTML passes through untouched:
 
 ```html
 <figure>
