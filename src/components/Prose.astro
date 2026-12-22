@@ -181,6 +181,41 @@
     font-size: var(--fs-small);
   }
 
+  /* The notes that `[^1]` references collect at the end. Their heading is
+     for screen readers only, so the line is what sets them off from the text. */
+  .prose .footnotes {
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-strong);
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+  }
+  .prose .footnotes > h2 {
+    margin: -1px;
+    padding: 0;
+    border: 0;
+  }
+  .prose .footnotes ol {
+    margin-block: 0;
+  }
+  .prose .footnotes p {
+    margin-bottom: 0.4rem;
+  }
+  .prose [data-footnote-ref] {
+    padding-inline: 0.15em;
+    text-decoration: none;
+  }
+  /* The superscript must not push its line away from the one above. */
+  .prose sup {
+    line-height: 0;
+  }
+  .prose .data-footnote-backref {
+    text-decoration: none;
+  }
+  .prose .footnotes li:target {
+    color: var(--text);
+  }
+
   /* A wide table scrolls inside its own box, never the page body. */
   .prose table {
     display: block;

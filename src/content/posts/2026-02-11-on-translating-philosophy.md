@@ -40,7 +40,7 @@ and acquiring them is the ordinary cost of going first.
 loan is a small debt the reader pays.
 
 **Calque.** Build the word out of native parts in the same shape as the
-original. `ποιότης` becomes _qualitas_. The reader can take it apart.
+original. `ποιότης` becomes _qualitas_.[^qualitas] The reader can take it apart.
 
 **Reach for something that exists.** The riskiest of the three, because a word
 already in use arrives carrying everything it has meant before.
@@ -51,5 +51,9 @@ Not vocabulary. Vocabulary is solvable and mostly solved after one good book.
 
 What goes wrong is _register_ — a distinction that was technical in the source
 becoming ordinary in the target, so that a reader misses that a term is being
-used precisely. You cannot fix that with a glossary. You fix it by writing
+used precisely.[^register] You cannot fix that with a glossary. You fix it by writing
 sentences that make the distinction do visible work.
+
+[^qualitas]: Coined in the _Academica_, with an apology for the novelty.
+
+[^register]: The Greek schools had the same trouble with each other's vocabulary.

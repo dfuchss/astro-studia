@@ -327,6 +327,10 @@ Because remark passes HTML through untouched, prose can reach for a handful of
 affordances `.prose` styles. All of them are plain markup in the `.md` — there is
 no component to import and no plugin involved.
 
+**Footnotes.** `[^name]` in the text and `[^name]: The note.` anywhere below it.
+The notes are numbered and collected at the end of the page, under a line, each
+with a link back.
+
 **A before/after pair.** Two images side by side, each linking to its full-size
 file, stacking on a narrow screen:
 
