@@ -272,7 +272,7 @@ const more = (count: number) => fill(label('more'), { count });
 </Base>
 
 <style>
-  /* No box: the lede reads as prose, closed off by the usual hairline. */
+  /* No box and no line: the lede reads as prose, and the space closes it off. */
   .profile {
     display: grid;
     /* Same as the home page hero: cap the text so the portrait sits beside it. */
@@ -280,9 +280,7 @@ const more = (count: number) => fill(label('more'), { count });
     justify-content: start;
     gap: 2.5rem;
     align-items: center;
-    margin-bottom: 3rem;
-    padding-bottom: 1.75rem;
-    border-bottom: 1px solid var(--border);
+    margin-bottom: 4.75rem;
   }
   :global([data-style='calm']) .profile {
     justify-content: space-between;
@@ -345,6 +343,11 @@ const more = (count: number) => fill(label('more'), { count });
     padding-bottom: 0.4rem;
     border-bottom: 1px solid var(--border);
   }
+  /* Flat tiles bring a line of their own, so here the heading gives its up. */
+  :global([data-style='colorful']) .block:has(> .cards) h2 {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
   .count {
     font-size: var(--fs-mono);
     color: var(--text-faint);
@@ -405,6 +408,16 @@ const more = (count: number) => fill(label('more'), { count });
     gap: 0 var(--date-gap);
     padding: 0.6rem 0;
     border-top: 1px solid var(--border);
+  }
+
+  /* The first row sits right under the heading's line, or a disclosure's. */
+  .rows > li:first-child,
+  .course:first-child {
+    border-top: 0;
+  }
+  .rows,
+  .courses {
+    margin-top: 0.65rem;
   }
 
   .when {
