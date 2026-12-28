@@ -28,6 +28,15 @@ missing threads, issue trackers where the decisions happened elsewhere. The
 record is not wrong. It is just not symmetric, and reading it as if it were is
 how you end up confident about something nobody said.
 
+> [!TIP] Ask who kept the **copies**
+> The answer usually explains the gaps better than anything inside them.
+
+> [!NOTE]- What a filed copy costs
+> A roll, a scribe and somewhere dry to put it. Nobody pays that for every note.
+
+> [!IMPORTANT]+ Silence is not evidence
+> A reply nobody filed may still have been written.
+
 > [!WARNING]
 > A complete archive of one side looks exactly like a complete archive. Check
 > whose copies you are reading.

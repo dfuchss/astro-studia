@@ -336,8 +336,24 @@ text:
 ```
 
 The kinds are `NOTE`, `TIP`, `IMPORTANT`, `WARNING` and `CAUTION`; a quote that
-starts with anything else stays a quote. The titles, and so their language, are
-the table in `src/lib/callouts.ts`, the colours are in `Prose.astro`.
+starts with anything else stays a quote. The default titles, and so their
+language, are the table in `src/lib/callouts.ts`, the colours and icons are in
+`Prose.astro`.
+
+Text after the marker replaces the title, and may use inline formatting. A `-`
+after the marker makes a callout that folds and starts closed, a `+` one that
+starts open:
+
+```markdown
+> [!TIP] Read this **first**
+> A title of your own.
+
+> [!NOTE]- The long version
+> Hidden until opened.
+```
+
+Titles and folding are [Obsidian's syntax](https://help.obsidian.md/callouts).
+GitHub does not render a quote that uses them as a callout.
 
 **Footnotes.** `[^name]` in the text and `[^name]: The note.` anywhere below it.
 The notes are numbered and collected at the end of the page, under a line, each

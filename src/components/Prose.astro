@@ -182,9 +182,11 @@
   }
 
   /* `> [!NOTE]`, built by src/lib/callouts.ts. The colour says how much it
-     matters, so it is the same in both styles, and the title says it in words. */
+     matters, so it is the same in both styles, and the default title says it in
+     words. The icons are our own 16px line drawings, used as masks. */
   .prose .callout {
     --callout: var(--cyan);
+    --callout-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.5v3.5M8 5h0"/></svg>');
     margin: 1.5rem 0;
     padding: 0.85rem 1.1rem;
     border: 1px solid color-mix(in srgb, var(--callout) 30%, transparent);
@@ -194,15 +196,19 @@
   }
   .prose .callout-tip {
     --callout: var(--green);
+    --callout-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11.5c0-2-2-2.5-2-5.5a4 4 0 0 1 8 0c0 3-2 3.5-2 5.5zM6.5 14.5h3"/></svg>');
   }
   .prose .callout-important {
     --callout: var(--violet);
+    --callout-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 2.5h13v9h-7l-3 3v-3h-3zM8 5v2M8 9h0"/></svg>');
   }
   .prose .callout-warning {
     --callout: var(--amber);
+    --callout-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l6.5 11.5h-13zM8 6.5v3M8 11.5h0"/></svg>');
   }
   .prose .callout-caution {
     --callout: var(--rose);
+    --callout-icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.25 1.5h5.5l3.75 3.75v5.5l-3.75 3.75h-5.5L1.5 10.75v-5.5zM8 5v3.5M8 11h0"/></svg>');
   }
   .prose .callout-title {
     margin-bottom: 0.25rem;
@@ -212,6 +218,38 @@
   }
   .prose .callout > :last-child {
     margin-bottom: 0;
+  }
+  /* Decorative, so a pseudo-element: screen readers get the title alone. */
+  .prose .callout-title::before {
+    content: '';
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    margin-right: 0.45em;
+    vertical-align: -0.18em;
+    background: var(--callout);
+    mask: var(--callout-icon) center / contain no-repeat;
+    /* The icon is a background, which printing drops unless told otherwise. */
+    print-color-adjust: exact;
+  }
+  /* A folding callout keeps the browser's triangle as its open/closed mark. */
+  .prose summary.callout-title {
+    cursor: pointer;
+  }
+  .prose .callout:not([open]) > summary {
+    margin-bottom: 0;
+  }
+  @media print {
+    /* Paper cannot be clicked open, so a closed callout prints its content. */
+    .prose details.callout::details-content {
+      block-size: auto;
+      content-visibility: visible;
+      overflow: visible;
+    }
+    .prose details.callout > summary {
+      margin-bottom: 0.25rem;
+      list-style: none;
+    }
   }
 
   /* The notes that `[^1]` references collect at the end. Their heading is
