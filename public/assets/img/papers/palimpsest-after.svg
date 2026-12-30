@@ -13,11 +13,11 @@
 
   <!-- the line-number rail -->
   <g fill="#b3a98c">
-    <rect x="52" y="82" width="14" height="4" />
-    <rect x="52" y="126" width="14" height="4" />
-    <rect x="52" y="170" width="14" height="4" />
-    <rect x="52" y="214" width="14" height="4" />
-    <rect x="52" y="258" width="14" height="4" />
+    <rect x="52" y="79.5" width="14" height="4" />
+    <rect x="52" y="123.5" width="14" height="4" />
+    <rect x="52" y="167.5" width="14" height="4" />
+    <rect x="52" y="219.5" width="14" height="4" />
+    <rect x="52" y="263.5" width="14" height="4" />
   </g>
 
   <!-- the recovered text, set out -->

@@ -41,8 +41,8 @@
 
     <!-- rim light down the left, which is what stops the silhouette reading
          as a hole in the page -->
-    <path d="M52 320c0-60 48-96 108-96v22c-48 0-86 30-86 74z" fill="url(#p-rim)"/>
-    <path d="M160 74a56 56 0 0 0-56 56 56 56 0 0 0 20 43 44 44 0 0 1-6-22 42 42 0 0 1 42-42z"
+    <path d="M52 320c0-60 48-96 108-96C112 230 68 264 66 320z" fill="url(#p-rim)"/>
+    <path d="M160 74a56 56 0 0 0-48 85 72 72 0 0 1 48-85z"
           fill="url(#p-rim)"/>
 
     <circle cx="160" cy="160" r="158" fill="none" stroke="#5cc8e8" stroke-opacity="0.22"
