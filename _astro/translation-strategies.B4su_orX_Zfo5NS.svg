@@ -19,29 +19,29 @@
   </g>
 
   <g fill="none" stroke-width="2">
-    <path d="M210 100h340" stroke="#5cc8e8" stroke-opacity="0.85"/>
-    <path d="M210 160h340" stroke="#ad8cf2" stroke-opacity="0.85" stroke-dasharray="8 6"/>
-    <path d="M210 220h340" stroke="#e0b364" stroke-opacity="0.85" stroke-dasharray="2 7"
+    <path d="M176 160C206 160 200 90 236 90H600" stroke="#5cc8e8" stroke-opacity="0.85"/>
+    <path d="M176 160H600" stroke="#ad8cf2" stroke-opacity="0.85" stroke-dasharray="8 6"/>
+    <path d="M176 160C206 160 200 230 236 230H600" stroke="#e0b364" stroke-opacity="0.85" stroke-dasharray="2 7"
           stroke-linecap="round"/>
   </g>
 
   <g fill="none" stroke-width="2">
     <circle cx="130" cy="160" r="46" stroke="#a4adbd" stroke-opacity="0.55"/>
-    <circle cx="630" cy="100" r="30" stroke="#5cc8e8"/>
+    <circle cx="630" cy="90" r="30" stroke="#5cc8e8"/>
     <circle cx="630" cy="160" r="30" stroke="#ad8cf2"/>
-    <circle cx="630" cy="220" r="30" stroke="#e0b364"/>
+    <circle cx="630" cy="230" r="30" stroke="#e0b364"/>
   </g>
 
   <g font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">
     <text x="130" y="165" fill="#edeff4" font-style="italic">ποιότης</text>
-    <text x="630" y="105" fill="#5cc8e8">poiotes</text>
+    <text x="630" y="95" fill="#5cc8e8">poiotes</text>
     <text x="630" y="165" fill="#ad8cf2">qualitas</text>
-    <text x="630" y="225" fill="#e0b364">natura</text>
+    <text x="630" y="235" fill="#e0b364">natura</text>
   </g>
 
   <g font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#828d9f" text-anchor="middle">
-    <text x="380" y="92">borrow — cheap, and the reader pays the debt</text>
-    <text x="380" y="152">calque — built from native parts, can be taken apart</text>
-    <text x="380" y="212">reuse — riskiest: the word arrives carrying its past</text>
+    <text x="418" y="80">borrow — cheap, and the reader pays the debt</text>
+    <text x="418" y="150">calque — built from native parts, can be taken apart</text>
+    <text x="418" y="220">reuse — riskiest: the word arrives carrying its past</text>
   </g>
 </svg>

@@ -8,8 +8,6 @@
   <rect width="96" height="96" rx="22" fill="#141a24"/>
   <rect width="96" height="96" rx="22" fill="url(#l-notae)"/>
   <rect x="1" y="1" width="94" height="94" rx="21" fill="none" stroke="#ad8cf2" stroke-opacity="0.5"/>
-  <path d="M20 68 L48 24 L76 68" fill="none" stroke="#ad8cf2" stroke-opacity="0.22" stroke-width="3"
-        stroke-linejoin="round"/>
   <text x="48" y="52" fill="#ad8cf2" font-family="Helvetica, Arial, sans-serif" font-size="40"
         font-weight="700" text-anchor="middle" dominant-baseline="central">N</text>
 </svg>

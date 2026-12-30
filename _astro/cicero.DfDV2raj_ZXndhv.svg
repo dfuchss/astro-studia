@@ -14,7 +14,7 @@
     <rect width="160" height="160" fill="#141a24"/>
     <rect width="160" height="160" fill="url(#g-cicero)"/>
     <g fill="none" stroke="#5cc8e8" stroke-opacity="0.16">
-      <circle cx="80" cy="80" r="70"/>
+      <circle cx="80" cy="80" r="72"/>
       <circle cx="80" cy="80" r="54"/>
     </g>
     <!-- an arc that breaks the symmetry, so four of these in a row do not

@@ -14,12 +14,12 @@
     <rect width="160" height="160" fill="#141a24"/>
     <rect width="160" height="160" fill="url(#g-tiro)"/>
     <g fill="none" stroke="#ad8cf2" stroke-opacity="0.16">
-      <circle cx="80" cy="80" r="70"/>
+      <circle cx="80" cy="80" r="72"/>
       <circle cx="80" cy="80" r="54"/>
     </g>
     <!-- an arc that breaks the symmetry, so four of these in a row do not
          read as the same image repeated -->
-    <path d="M80 8a72 72 0 0 1 -72 72" fill="none" stroke="#ad8cf2" stroke-opacity="0.75"
+    <path d="M80 8a72 72 0 1 1 -72 72" fill="none" stroke="#ad8cf2" stroke-opacity="0.75"
           stroke-width="3" stroke-linecap="round"/>
     <text x="80" y="82" fill="#ad8cf2" font-family="Helvetica, Arial, sans-serif"
           font-size="34" font-weight="600" letter-spacing="1.5"
